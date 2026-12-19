@@ -1,95 +1,108 @@
-# কক্ষপথ
+# Kokkhopoth
 
-বাংলায় বিজ্ঞান ও প্রযুক্তির খবর, দীর্ঘ লেখা, ভিডিও এবং ই-বুক ও বিজ্ঞান সরঞ্জামের ক্যাটালগ। প্রতিদিনের নির্বাচিত খবর হোমপেজেই পড়া যায়। সম্পাদক ঢাকা সময় অনুযায়ী তারিখ বেছে খবর পিন করতে পারেন।
+Kokkhopoth is a Bengali science and technology magazine. Readers can explore a daily featured story, browse articles and videos, bookmark posts, and discover e-books and science instruments. A single editor manages the site through a private dashboard.
 
-**প্রযুক্তি** · Next.js App Router · Node.js 24 · TypeScript · shadcn/ui · Tailwind CSS · Better Auth · Neon PostgreSQL
+Built with Next.js App Router, Node.js 24, TypeScript, Tailwind CSS, shadcn/ui, and Better Auth. The app uses SQLite for local development and Neon PostgreSQL in production.
 
-[লোকাল সেটআপ](#local) · [সম্পাদনা](#editor) · [ভিউ ও পণ্য](#catalog) · [Vercel সেটআপ](#deploy) · [পরীক্ষা](#tests) · [প্রযুক্তি ও খরচের পরিকল্পনা](docs/blog-plan.bn.md)
+[Quick start](#local) · [Publishing](#editor) · [Products and views](#catalog) · [Deployment](#deploy) · [Testing](#tests) · [Architecture and costs (Bengali)](docs/blog-plan.bn.md)
 
 <a id="local"></a>
-## লোকালে চালানো
+## Quick start
 
-Node.js 24, npm এবং Git লাগবে। নতুন ক্লোনে রিপোজিটরির মূল ফোল্ডার থেকে শুরু করুন।
+Install Node.js 24, npm, and Git. From the repository root, install the dependencies and create a local environment file if one does not already exist.
 
 ```sh
 npm ci
 test -f .env.local || cp .env.example .env.local
 ```
 
-[নমুনা কনফিগারেশন](.env.example) দেখে `.env.local` পূরণ করুন। লোকাল SQLite ব্যবহার করলে `DATABASE_URL` খালি রাখুন। পাসওয়ার্ড ও সেশন সিক্রেটের জন্য আলাদাভাবে দুবার `openssl rand -hex 32` চালাতে পারেন।
+Edit `.env.local` using [.env.example](.env.example) as a reference. Leave `DATABASE_URL` empty for local SQLite. Run `openssl rand -hex 32` twice to generate separate values for the initial password and the session secret.
 
-| ভেরিয়েবল | কী দিতে হবে |
+| Variable | Purpose |
 | --- | --- |
-| `ADMIN_EMAIL` | অনুমোদিত সম্পাদকের ইমেইল। লোকাল উদাহরণ `admin@kokkhopoth.local` |
-| `ADMIN_PASSWORD` | প্রথমবার অ্যাকাউন্ট তৈরির জন্য ১৬–১২৮ অক্ষরের পাসওয়ার্ড |
-| `BETTER_AUTH_SECRET` | অন্তত ৩২ অক্ষরের স্বতন্ত্র গোপন মান |
-| `BETTER_AUTH_URL` | লোকালে `http://127.0.0.1:3127`। ডেপ্লয়ের সময় সাইটের সঠিক HTTPS origin |
-| `DATABASE_URL` | প্রোডাকশনে Neon PostgreSQL-এর TLS সংযোগের URL |
-| `GEMINI_API_KEY` | শুধু Gemini দিয়ে অনুবাদের জন্য প্রয়োজন |
-| `GEMINI_MODEL` | ঐচ্ছিক। ডিফল্ট `gemini-3.5-flash-lite` |
+| `ADMIN_EMAIL` | Email address of the authorized editor. The local example uses `admin@kokkhopoth.local`. |
+| `ADMIN_PASSWORD` | Initial editor password, 16–128 characters. The setup script and local smoke test use it. |
+| `BETTER_AUTH_SECRET` | Random session secret of at least 32 characters. |
+| `BETTER_AUTH_URL` | Exact site origin. Use `http://127.0.0.1:3127` locally and the public HTTPS origin in production. |
+| `DATABASE_URL` | TLS connection string for Neon PostgreSQL. Required in production for publishing and view counts. |
+| `GEMINI_API_KEY` | Required only for translation through Gemini. |
+| `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.5-flash-lite`. |
+
+Create the local database and editor account, then start the development server.
 
 ```sh
 npm run admin:setup -- --local
 npm run dev -- --hostname 127.0.0.1 --port 3127
 ```
 
-[হোমপেজ](http://127.0.0.1:3127/) অথবা [অ্যাডমিন লগইন](http://127.0.0.1:3127/admin) খুলুন। লগইনের জন্য `ADMIN_EMAIL` এবং প্রথম সেটআপের পাসওয়ার্ড দিন। `localhost` ও `127.0.0.1` আলাদা origin, তাই ব্রাউজারে `BETTER_AUTH_URL`-এর ঠিকানা ব্যবহার করুন।
+Open the [homepage](http://127.0.0.1:3127/) or [editor sign-in page](http://127.0.0.1:3127/admin). Sign in with `ADMIN_EMAIL` and the password used during setup. Use the exact host in `BETTER_AUTH_URL` because browsers treat `localhost` and `127.0.0.1` as different origins.
 
-সেটআপ কমান্ড `.local/kokkhopoth.db`-এ টেবিল ও Better Auth অ্যাকাউন্ট তৈরি করে। পাসওয়ার্ডের হ্যাশ ডেটাবেজে থাকে। পুনরায় সেটআপ চালালে বা `.env.local` বদলালে বিদ্যমান অ্যাকাউন্টের পাসওয়ার্ড বদলায় না। পাবলিক সাইনআপ বন্ধ। সেশন আট ঘণ্টা থাকে।
+The setup command creates the application and Better Auth tables in `.local/kokkhopoth.db`. Better Auth stores a password hash in the database. Repeating setup or changing `ADMIN_PASSWORD` leaves an existing password unchanged. Public registration is disabled. Sessions last eight hours.
 
 <a id="editor"></a>
-## খবর সংগ্রহ ও প্রকাশ
+## Publishing
 
-| কাজ | রাউট |
+| Task | Route |
 | --- | --- |
-| দিনের খবর ও ভিডিও ক্যারোসেল | `/` |
-| লেখার তালিকা, বিষয়ভিত্তিক ফিল্টার ও বিস্তারিত | `/blog`, `/blog/[id]` |
-| ভিডিওর তালিকা ও প্লেয়ার | `/videos`, `/videos/[id]` |
-| শিরোনাম বা বিষয় খোঁজা ও ব্রাউজারের বুকমার্ক | `/search`, `/saved` |
-| লগইন, লেখার তালিকা ও পিন | `/admin`, `/admin/posts` |
-| খবর সংগ্রহ | `/admin/inbox` |
-| নতুন লেখা ও সম্পাদনা | `/admin/posts/new`, `/admin/posts/[id]/edit` |
+| Read the daily feature and browse the video carousel | `/` |
+| Filter articles by topic or read an article | `/blog`, `/blog/[id]` |
+| Browse videos or open a player | `/videos`, `/videos/[id]` |
+| Search titles and topics or open browser bookmarks | `/search`, `/saved` |
+| Sign in, manage articles, and schedule featured stories | `/admin`, `/admin/posts` |
+| Collect news | `/admin/inbox` |
+| Write or edit an article | `/admin/posts/new`, `/admin/posts/[id]/edit` |
 
-১. ইনবক্সে **খবর সংগ্রহ করুন** চাপুন। NASA, ESA ও MIT News-এর RSS থেকে প্রাসঙ্গিক শিরোনাম, উৎস ও লিংক আসে। একই URL পুনরায় যোগ হয় না।
+1. Run the collector from the editor inbox. It saves relevant headlines, sources, and links from NASA, ESA, and MIT News RSS feeds. It skips duplicate URLs.
+2. Open the source, verify the facts, and confirm that you have permission to reuse the material. Start a draft, write in Bengali, or paste an authorized excerpt into Gemini and review the translation.
+3. Add a cover, source attribution, and an optional YouTube or Facebook video link. Publishing the article adds its video to the video library.
+4. Open `/admin/posts` and select the date on which the article should appear on the homepage. The editorial calendar uses `Asia/Dhaka` time.
 
-২. **খসড়া শুরু** থেকে সূত্র খুলে তথ্য ও ব্যবহারের অনুমতি যাচাই করুন। নিজে বাংলা লিখুন অথবা অনুমতিপ্রাপ্ত মূল লেখা দিয়ে Gemini-র অনুবাদ পর্যালোচনা করুন।
+### Manual collection
 
-৩. প্রচ্ছদ, সূত্র ও প্রয়োজনে YouTube বা Facebook ভিডিও লিংক যোগ করুন। প্রকাশিত লেখার ভিডিও স্বয়ংক্রিয়ভাবে ভিডিও তালিকায় আসবে। **লেখা ও পিন** থেকে দিন নির্ধারণ করুন।
-
-সার্ভারে নিজে ওয়ার্কার চালাতেও পারেন। প্রতিবার এক ব্যাচ শেষে প্রক্রিয়া বন্ধ হয়। কোনো নির্ধারিত ক্রন বা পাবলিক সংগ্রহের API নেই।
+You can also run the worker from a trusted terminal. Choose the command for your database. Each run processes one batch and exits. The project has no scheduled collection job or public collection endpoint.
 
 ```sh
-npm run collect -- --local   # লোকাল SQLite
-npm run collect              # DATABASE_URL-এর PostgreSQL
+npm run collect -- --local   # Local SQLite
+npm run collect              # PostgreSQL configured by DATABASE_URL
 ```
 
 <a id="catalog"></a>
-## ভিউ ও পণ্য
+## Products and views
 
-**ভিউ** · `/admin/views`-এ হোমপেজ এবং প্রকাশিত লেখা, ভিডিও ও পণ্যের বিস্তারিত পেজের হিসাব দেখুন। একই ব্রাউজারে একই পেজ ৩০ মিনিটে একবার গণনা হয়। ভিডিওর ক্ষেত্রে এটি প্লেয়ার পেজ খোলার সংখ্যা। ব্রাউজারে এলোমেলো আইডি থাকে। পুনরাবৃত্তি শনাক্ত করতে সার্ভারে পেজভিত্তিক হ্যাশ ও মেয়াদ রাখা হয়। স্টোরেজ মুছে ফেলা, স্ক্রিপ্ট বন্ধ রাখা বা বটের কারণে হিসাব পরিবর্তিত হতে পারে।
+### Product catalog
 
-**পণ্য** · `/admin/products/new` থেকে ই-বুক বা বিজ্ঞান সরঞ্জামের নাম, দাম, বিবরণ ও প্রচ্ছদ দিন। চারটি প্রস্তুত ছবি অথবা নিজের ছবির পাবলিক HTTPS লিংক ব্যবহার করা যায়। দাম টাকায় লিখতে হয়, ডেটাবেজে পয়সায় থাকে।
+Create an e-book or science instrument at `/admin/products/new`. Enter a name, description, and price in Bangladeshi taka. Choose one of four built-in covers or provide a public HTTPS image URL. The database stores prices as integer paisa.
 
-`/admin/products` থেকে সম্পাদনা, প্রকাশ ও খসড়ায় ফেরানো যায়। প্রকাশিত পণ্য `/products` ও `/products/[id]`-এ দেখা যায়। হোমপেজে সর্বশেষ তিনটি দেখায়। কোনো প্রকাশিত পণ্য না থাকলে হোমপেজে এই অংশ থাকে না। **অর্ডার, পেমেন্ট ও ই-বুক ডাউনলোড এখনও চালু হয়নি।**
+Manage drafts, edit listings, and unpublish products at `/admin/products`. Readers can browse published items at `/products` and open individual listings at `/products/[id]`. The homepage shows up to three recently updated products and hides the section when the catalog is empty.
+
+**The catalog currently supports browsing only.** Orders, payments, and e-book downloads are unavailable.
+
+### View counts
+
+The dashboard at `/admin/views` reports views for the homepage and published article, video, and product detail pages. Each browser counts once per page in a 30-minute window. A video view records a visit to the player page. It does not confirm playback.
+
+The browser keeps a random identifier in local storage. The server stores a page-specific hash and expiry time to suppress repeat views. Clearing local storage, blocking scripts, or automated traffic can affect the totals.
 
 <a id="deploy"></a>
-## Vercel ও Neon PostgreSQL
+## Deploy to Vercel with Neon PostgreSQL
 
-১. Neon-এ একটি ডেটাবেজ তৈরি করুন। বিশ্বস্ত টার্মিনালে প্রোডাকশনের `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` ও `BETTER_AUTH_URL` সেট করুন। লোকাল ও প্রোডাকশনের জন্য আলাদা পাসওয়ার্ড ও সিক্রেট নিন।
+1. Create a Neon database. In a trusted terminal, set the production values for `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. Use separate credentials for development, preview, and production.
+2. Before the first deployment, create the content tables, run the Better Auth migrations, and provision the editor account. These commands leave local SQLite data in place and do not copy it to Neon.
 
-২. প্রথম ডেপ্লয়ের আগে নিচের কমান্ড দুটি চালান। প্রথমটি কনটেন্টের টেবিল এবং দ্বিতীয়টি Better Auth-এর টেবিল ও সম্পাদক তৈরি করবে। লোকাল ডেটা স্বয়ংক্রিয়ভাবে কপি হয় না।
+   ```sh
+   npm run db:setup
+   npm run admin:setup
+   ```
 
-```sh
-npm run db:setup
-npm run admin:setup
-```
+3. In Vercel, select the repository root, the Next.js preset, and Node.js 24. Set `DATABASE_URL`, `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` as server-side environment variables. Add the Gemini settings if you use translation. Omit `ADMIN_PASSWORD` from the deployed app. Keep secrets out of variables prefixed with `NEXT_PUBLIC_`.
+4. After deployment, verify sign-in, draft privacy, homepage scheduling, view counts, and sign-out. Without a production database, the bundled sample articles remain readable, while publishing and view tracking are disabled.
 
-৩. Vercel-এ রিপোজিটরির মূল ফোল্ডার, Next.js প্রিসেট ও Node.js 24 নির্বাচন করুন। সার্ভারের পরিবেশে `DATABASE_URL`, `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` এবং প্রয়োজনে Gemini-র ভেরিয়েবল দিন। রানটাইমে `ADMIN_PASSWORD` লাগে না। গোপন মানে `NEXT_PUBLIC_` প্রিফিক্স দেবেন না। প্রিভিউয়ের জন্য আলাদা ডেটাবেজ ও সিক্রেট ব্যবহার করুন।
-
-৪. ডেপ্লয়ের পর লগইন, খসড়ার গোপনীয়তা, পিন, ভিউ ও লগআউট যাচাই করুন। ডেটাবেজ ছাড়া প্রোডাকশনে নমুনা লেখা দেখা গেলেও সম্পাদনা ও ভিউ রেকর্ড বন্ধ থাকে। বাণিজ্যিক ব্যবহার শুরুর আগে [Vercel-এর ব্যবহারের শর্ত](https://vercel.com/legal/terms) যাচাই করুন।
+Review [Vercel’s terms](https://vercel.com/legal/terms) before using the site commercially.
 
 <a id="tests"></a>
-## পরীক্ষা
+## Testing
+
+Run the unit tests, TypeScript checks, and production build from the repository root.
 
 ```sh
 npm test
@@ -97,16 +110,16 @@ npm run check
 npm run build
 ```
 
-লোকাল SQLite ও ৩১২৭ পোর্টে ডেভ সার্ভার চালু রেখে অন্য টার্মিনালে চালান।
+With the local SQLite development server running on port 3127, open a second terminal and run the smoke test.
 
 ```sh
 node scripts/smoke.mjs
 ```
 
-এতে রাউট, সার্চ, লগইন, লগআউট, খসড়ার গোপনীয়তা, পণ্যের ফর্ম, প্রকাশ ও একই ব্রাউজারের পুনরাবৃত্ত ভিউ পরীক্ষা হয়। পরীক্ষার সময় অস্থায়ী লেখা ও পণ্য স্থানীয়ভাবে প্রকাশ করে পরে মুছে দেওয়া হয়।
+The smoke test checks navigation, search, authentication, session revocation, draft privacy, product publishing, and repeat view counts. It temporarily publishes test articles and products in local SQLite and removes them afterward.
 
-## কনটেন্ট ও কৃতজ্ঞতা
+## Content and credits
 
-[নমুনা লেখা ও ভিডিও](src/lib/content.ts) · [ফিড ও ফিল্টার](src/lib/feeds.mjs) · [পণ্যের প্রচ্ছদ](src/lib/catalog.ts) · [মূল লোগো](docs/brand/logo-original.png)
+[Sample articles and videos](src/lib/content.ts) · [RSS sources and filters](src/lib/feeds.mjs) · [Product covers](src/lib/catalog.ts) · [Original logo](docs/brand/logo-original.png)
 
-কিছু প্রচ্ছদ ও পণ্যের ছবি AI দিয়ে তৈরি। বিজ্ঞানবিষয়ক ছবি ও ভিডিওর উৎসের মধ্যে আছে [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/), [NASA ISS](https://www.nasa.gov/international-space-station/), [NASA/JPL NISAR](https://science.nasa.gov/mission/nisar/), NASA Goddard-এর [SDO](https://svs.gsfc.nasa.gov/13641/), [LRO](https://svs.gsfc.nasa.gov/4619/) এবং [J. Schnittman ও B. Powell](https://svs.gsfc.nasa.gov/14576/)। বাণিজ্যিক ব্যবহারের আগে প্রতিটি উপকরণের অনুমতি ও ক্রেডিট যাচাই করুন।
+Some covers and product illustrations are AI-generated. Science imagery and video sources include [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/), [NASA ISS](https://www.nasa.gov/international-space-station/), [NASA/JPL NISAR](https://science.nasa.gov/mission/nisar/), and NASA Goddard’s [SDO](https://svs.gsfc.nasa.gov/13641/), [LRO](https://svs.gsfc.nasa.gov/4619/), and [J. Schnittman and B. Powell](https://svs.gsfc.nasa.gov/14576/). Check the credits and usage permissions for each asset before commercial use.
