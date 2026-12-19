@@ -40,3 +40,10 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+/dist/
+/.astro/
+/.wrangler/
+
+.local/
+!.env.example

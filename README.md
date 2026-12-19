@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# কক্ষপথ
 
-## Getting Started
+বাংলায় বিজ্ঞান ও প্রযুক্তির খবর, দীর্ঘ লেখা, ভিডিও এবং ই-বুক ও বিজ্ঞান সরঞ্জামের ক্যাটালগ। প্রতিদিনের নির্বাচিত খবর হোমপেজেই পড়া যায়। সম্পাদক ঢাকা সময় অনুযায়ী তারিখ বেছে খবর পিন করতে পারেন।
 
-First, run the development server:
+**প্রযুক্তি** · Next.js App Router · Node.js 24 · TypeScript · shadcn/ui · Tailwind CSS · Better Auth · Neon PostgreSQL
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+[লোকাল সেটআপ](#local) · [সম্পাদনা](#editor) · [ভিউ ও পণ্য](#catalog) · [Vercel সেটআপ](#deploy) · [পরীক্ষা](#tests) · [প্রযুক্তি ও খরচের পরিকল্পনা](docs/blog-plan.bn.md)
+
+<a id="local"></a>
+## লোকালে চালানো
+
+Node.js 24, npm এবং Git লাগবে। নতুন ক্লোনে রিপোজিটরির মূল ফোল্ডার থেকে শুরু করুন।
+
+```sh
+npm ci
+test -f .env.local || cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[নমুনা কনফিগারেশন](.env.example) দেখে `.env.local` পূরণ করুন। লোকাল SQLite ব্যবহার করলে `DATABASE_URL` খালি রাখুন। পাসওয়ার্ড ও সেশন সিক্রেটের জন্য আলাদাভাবে দুবার `openssl rand -hex 32` চালাতে পারেন।
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| ভেরিয়েবল | কী দিতে হবে |
+| --- | --- |
+| `ADMIN_EMAIL` | অনুমোদিত সম্পাদকের ইমেইল। লোকাল উদাহরণ `admin@kokkhopoth.local` |
+| `ADMIN_PASSWORD` | প্রথমবার অ্যাকাউন্ট তৈরির জন্য ১৬–১২৮ অক্ষরের পাসওয়ার্ড |
+| `BETTER_AUTH_SECRET` | অন্তত ৩২ অক্ষরের স্বতন্ত্র গোপন মান |
+| `BETTER_AUTH_URL` | লোকালে `http://127.0.0.1:3127`। ডেপ্লয়ের সময় সাইটের সঠিক HTTPS origin |
+| `DATABASE_URL` | প্রোডাকশনে Neon PostgreSQL-এর TLS সংযোগের URL |
+| `GEMINI_API_KEY` | শুধু Gemini দিয়ে অনুবাদের জন্য প্রয়োজন |
+| `GEMINI_MODEL` | ঐচ্ছিক। ডিফল্ট `gemini-3.5-flash-lite` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run admin:setup -- --local
+npm run dev -- --hostname 127.0.0.1 --port 3127
+```
 
-## Learn More
+[হোমপেজ](http://127.0.0.1:3127/) অথবা [অ্যাডমিন লগইন](http://127.0.0.1:3127/admin) খুলুন। লগইনের জন্য `ADMIN_EMAIL` এবং প্রথম সেটআপের পাসওয়ার্ড দিন। `localhost` ও `127.0.0.1` আলাদা origin, তাই ব্রাউজারে `BETTER_AUTH_URL`-এর ঠিকানা ব্যবহার করুন।
 
-To learn more about Next.js, take a look at the following resources:
+সেটআপ কমান্ড `.local/kokkhopoth.db`-এ টেবিল ও Better Auth অ্যাকাউন্ট তৈরি করে। পাসওয়ার্ডের হ্যাশ ডেটাবেজে থাকে। পুনরায় সেটআপ চালালে বা `.env.local` বদলালে বিদ্যমান অ্যাকাউন্টের পাসওয়ার্ড বদলায় না। পাবলিক সাইনআপ বন্ধ। সেশন আট ঘণ্টা থাকে।
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+<a id="editor"></a>
+## খবর সংগ্রহ ও প্রকাশ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| কাজ | রাউট |
+| --- | --- |
+| দিনের খবর ও ভিডিও ক্যারোসেল | `/` |
+| লেখার তালিকা, বিষয়ভিত্তিক ফিল্টার ও বিস্তারিত | `/blog`, `/blog/[id]` |
+| ভিডিওর তালিকা ও প্লেয়ার | `/videos`, `/videos/[id]` |
+| শিরোনাম বা বিষয় খোঁজা ও ব্রাউজারের বুকমার্ক | `/search`, `/saved` |
+| লগইন, লেখার তালিকা ও পিন | `/admin`, `/admin/posts` |
+| খবর সংগ্রহ | `/admin/inbox` |
+| নতুন লেখা ও সম্পাদনা | `/admin/posts/new`, `/admin/posts/[id]/edit` |
 
-## Deploy on Vercel
+১. ইনবক্সে **খবর সংগ্রহ করুন** চাপুন। NASA, ESA ও MIT News-এর RSS থেকে প্রাসঙ্গিক শিরোনাম, উৎস ও লিংক আসে। একই URL পুনরায় যোগ হয় না।
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+২. **খসড়া শুরু** থেকে সূত্র খুলে তথ্য ও ব্যবহারের অনুমতি যাচাই করুন। নিজে বাংলা লিখুন অথবা অনুমতিপ্রাপ্ত মূল লেখা দিয়ে Gemini-র অনুবাদ পর্যালোচনা করুন।
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+৩. প্রচ্ছদ, সূত্র ও প্রয়োজনে YouTube বা Facebook ভিডিও লিংক যোগ করুন। প্রকাশিত লেখার ভিডিও স্বয়ংক্রিয়ভাবে ভিডিও তালিকায় আসবে। **লেখা ও পিন** থেকে দিন নির্ধারণ করুন।
+
+সার্ভারে নিজে ওয়ার্কার চালাতেও পারেন। প্রতিবার এক ব্যাচ শেষে প্রক্রিয়া বন্ধ হয়। কোনো নির্ধারিত ক্রন বা পাবলিক সংগ্রহের API নেই।
+
+```sh
+npm run collect -- --local   # লোকাল SQLite
+npm run collect              # DATABASE_URL-এর PostgreSQL
+```
+
+<a id="catalog"></a>
+## ভিউ ও পণ্য
+
+**ভিউ** · `/admin/views`-এ হোমপেজ এবং প্রকাশিত লেখা, ভিডিও ও পণ্যের বিস্তারিত পেজের হিসাব দেখুন। একই ব্রাউজারে একই পেজ ৩০ মিনিটে একবার গণনা হয়। ভিডিওর ক্ষেত্রে এটি প্লেয়ার পেজ খোলার সংখ্যা। ব্রাউজারে এলোমেলো আইডি থাকে। পুনরাবৃত্তি শনাক্ত করতে সার্ভারে পেজভিত্তিক হ্যাশ ও মেয়াদ রাখা হয়। স্টোরেজ মুছে ফেলা, স্ক্রিপ্ট বন্ধ রাখা বা বটের কারণে হিসাব পরিবর্তিত হতে পারে।
+
+**পণ্য** · `/admin/products/new` থেকে ই-বুক বা বিজ্ঞান সরঞ্জামের নাম, দাম, বিবরণ ও প্রচ্ছদ দিন। চারটি প্রস্তুত ছবি অথবা নিজের ছবির পাবলিক HTTPS লিংক ব্যবহার করা যায়। দাম টাকায় লিখতে হয়, ডেটাবেজে পয়সায় থাকে।
+
+`/admin/products` থেকে সম্পাদনা, প্রকাশ ও খসড়ায় ফেরানো যায়। প্রকাশিত পণ্য `/products` ও `/products/[id]`-এ দেখা যায়। হোমপেজে সর্বশেষ তিনটি দেখায়। কোনো প্রকাশিত পণ্য না থাকলে হোমপেজে এই অংশ থাকে না। **অর্ডার, পেমেন্ট ও ই-বুক ডাউনলোড এখনও চালু হয়নি।**
+
+<a id="deploy"></a>
+## Vercel ও Neon PostgreSQL
+
+১. Neon-এ একটি ডেটাবেজ তৈরি করুন। বিশ্বস্ত টার্মিনালে প্রোডাকশনের `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` ও `BETTER_AUTH_URL` সেট করুন। লোকাল ও প্রোডাকশনের জন্য আলাদা পাসওয়ার্ড ও সিক্রেট নিন।
+
+২. প্রথম ডেপ্লয়ের আগে নিচের কমান্ড দুটি চালান। প্রথমটি কনটেন্টের টেবিল এবং দ্বিতীয়টি Better Auth-এর টেবিল ও সম্পাদক তৈরি করবে। লোকাল ডেটা স্বয়ংক্রিয়ভাবে কপি হয় না।
+
+```sh
+npm run db:setup
+npm run admin:setup
+```
+
+৩. Vercel-এ রিপোজিটরির মূল ফোল্ডার, Next.js প্রিসেট ও Node.js 24 নির্বাচন করুন। সার্ভারের পরিবেশে `DATABASE_URL`, `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` এবং প্রয়োজনে Gemini-র ভেরিয়েবল দিন। রানটাইমে `ADMIN_PASSWORD` লাগে না। গোপন মানে `NEXT_PUBLIC_` প্রিফিক্স দেবেন না। প্রিভিউয়ের জন্য আলাদা ডেটাবেজ ও সিক্রেট ব্যবহার করুন।
+
+৪. ডেপ্লয়ের পর লগইন, খসড়ার গোপনীয়তা, পিন, ভিউ ও লগআউট যাচাই করুন। ডেটাবেজ ছাড়া প্রোডাকশনে নমুনা লেখা দেখা গেলেও সম্পাদনা ও ভিউ রেকর্ড বন্ধ থাকে। বাণিজ্যিক ব্যবহার শুরুর আগে [Vercel-এর ব্যবহারের শর্ত](https://vercel.com/legal/terms) যাচাই করুন।
+
+<a id="tests"></a>
+## পরীক্ষা
+
+```sh
+npm test
+npm run check
+npm run build
+```
+
+লোকাল SQLite ও ৩১২৭ পোর্টে ডেভ সার্ভার চালু রেখে অন্য টার্মিনালে চালান।
+
+```sh
+node scripts/smoke.mjs
+```
+
+এতে রাউট, সার্চ, লগইন, লগআউট, খসড়ার গোপনীয়তা, পণ্যের ফর্ম, প্রকাশ ও একই ব্রাউজারের পুনরাবৃত্ত ভিউ পরীক্ষা হয়। পরীক্ষার সময় অস্থায়ী লেখা ও পণ্য স্থানীয়ভাবে প্রকাশ করে পরে মুছে দেওয়া হয়।
+
+## কনটেন্ট ও কৃতজ্ঞতা
+
+[নমুনা লেখা ও ভিডিও](src/lib/content.ts) · [ফিড ও ফিল্টার](src/lib/feeds.mjs) · [পণ্যের প্রচ্ছদ](src/lib/catalog.ts) · [মূল লোগো](docs/brand/logo-original.png)
+
+কিছু প্রচ্ছদ ও পণ্যের ছবি AI দিয়ে তৈরি। বিজ্ঞানবিষয়ক ছবি ও ভিডিওর উৎসের মধ্যে আছে [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/), [NASA ISS](https://www.nasa.gov/international-space-station/), [NASA/JPL NISAR](https://science.nasa.gov/mission/nisar/), NASA Goddard-এর [SDO](https://svs.gsfc.nasa.gov/13641/), [LRO](https://svs.gsfc.nasa.gov/4619/) এবং [J. Schnittman ও B. Powell](https://svs.gsfc.nasa.gov/14576/)। বাণিজ্যিক ব্যবহারের আগে প্রতিটি উপকরণের অনুমতি ও ক্রেডিট যাচাই করুন।
