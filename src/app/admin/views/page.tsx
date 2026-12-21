@@ -1,3 +1,4 @@
+import { channelClips } from "@/lib/channel-videos";
 import Link from "next/link";
 import { checkAccess, Screen } from "../screen";
 import { archive } from "@/lib/db";
@@ -19,7 +20,7 @@ export default async function ViewsPage() {
       title: s.title,
       type: "লেখা",
     })),
-    ...videoList(items).map((v) => ({
+    ...videoList(items, await channelClips()).map((v) => ({
       target: "videos/" + v.id,
       title: v.title,
       type: "ভিডিও",

@@ -2,7 +2,9 @@ import { z } from "zod";
 import { hasStorage } from "@/lib/db";
 import { countView, publicTarget } from "@/lib/views";
 const input = z.object({
-  target: z.string().regex(/^(home|(blog|videos|products)\/[a-z0-9-]{1,64})$/),
+  target: z
+    .string()
+    .regex(/^(home|(blog|videos|products)\/[a-zA-Z0-9_-]{1,64})$/),
   visitor: z.uuid(),
 });
 export async function POST(request: Request) {

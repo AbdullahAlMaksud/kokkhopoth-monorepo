@@ -12,7 +12,11 @@ export function VideoCard({ clip }: { clip: Clip }) {
       draggable={false}
     >
       <img
-        src={"/images/" + clip.image + ".webp"}
+        src={
+          clip.youtubeId
+            ? "https://i.ytimg.com/vi/" + clip.youtubeId + "/hqdefault.jpg"
+            : "/images/" + clip.image + ".webp"
+        }
         alt=""
         loading="lazy"
         draggable={false}

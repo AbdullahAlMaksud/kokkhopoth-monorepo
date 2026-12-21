@@ -1,3 +1,4 @@
+import { channelClips, channelClip } from "@/lib/channel-videos";
 import { ViewCount } from "@/components/view-count";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import { Player, VideoGrid } from "@/components/video";
 
 type Props = { params: Promise<{ id: string }> };
 const getClip = cache(async (id: string): Promise<Clip | undefined> => {
+  if (id.startsWith("yt-")) return channelClip(id);
   const featured = videos.find((clip) => clip.id === id);
   if (featured) return featured;
   const story = await article(id);
@@ -22,12 +24,12 @@ export async function generateMetadata({ params }: Props) {
 export default async function WatchPage({ params }: Props) {
   const clip = await getClip((await params).id);
   if (!clip) notFound();
-  const more = videoList(await archive())
+  const more = videoList(await archive(), await channelClips())
     .filter((c) => embedUrl(c.url) !== embedUrl(clip.url))
     .slice(0, 2);
   return (
     <main className="block">
-      <article className="watch">
+      <article className={clip.youtubeId ? "watch channel-watch" : "watch"}>
         <Link className="more" href="/videos">
           ← সব ভিডিও
         </Link>

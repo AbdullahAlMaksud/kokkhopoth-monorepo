@@ -15,7 +15,9 @@ export function embedUrl(input) {
     url.hostname === "youtu.be"
       ? url.pathname.slice(1)
       : ["www.youtube.com", "youtube.com"].includes(url.hostname)
-        ? url.searchParams.get("v")
+        ? url.pathname.startsWith("/shorts/")
+          ? url.pathname.slice(8)
+          : url.searchParams.get("v")
         : null;
   if (!id || !/^[\w-]{11}$/.test(id)) throw new Error("Unsupported video link");
   return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";

@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { database, isLoopback } from "../src/lib/postgres.mjs";
 try {
   process.loadEnvFile(".env.local");
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
+if (!isLoopback(new URL(process.env.DATABASE_URL || "").hostname))
+  throw new Error("Smoke tests require local PostgreSQL");
 const base = "http://127.0.0.1:" + Number(process.argv[2] || 3127);
 const admin = base + "/admin";
 async function checkPage(path, marker, session) {
@@ -88,6 +90,7 @@ for (const [path, marker] of [
   ["/admin/inbox", "খবর সংগ্রহ করুন"],
   ["/admin/posts/new", "বাংলা লেখা"],
   ["/admin/studio", "ভিডিও স্টুডিও"],
+  ["/admin/videos", "চ্যানেলের ভিডিও"],
   ["/admin/products", "নতুন পণ্য"],
   ["/admin/products/new", "পণ্যের নাম"],
   ["/admin/views", "প্রকাশিত পেজের মোট ভিউ"],
@@ -109,10 +112,32 @@ assert((await (await fetch(admin)).text()).includes("সম্পাদকের
 console.log(
   "Local editor login, session isolation, and removed cron endpoint passed",
 );
-if (!process.env.DATABASE_URL) {
-  const db = new DatabaseSync(".local/kokkhopoth.db");
+{
+  const db = database();
   const id = crypto.randomUUID();
   const productName = "test-" + id;
+  const shortId = id.replaceAll("-", "").slice(0, 11);
+  const shortPath = "/videos/yt-" + shortId;
+  async function saveShort(state) {
+    const page = await checkPage("/admin/videos", "চ্যানেলের ভিডিও", cookie);
+    const form = [...page.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)]
+      .map((m) => m[1])
+      .find((s) => s.includes('name="url"'));
+    assert(form);
+    const fields = new FormData();
+    for (const [_, name] of form.matchAll(/<input[^>]*name="(\$ACTION[^"]+)"/g))
+      fields.set(name, "");
+    fields.set("url", "https://www.youtube.com/shorts/" + shortId);
+    fields.set("title", "short-" + id);
+    fields.set("state", state);
+    const result = await fetch(admin + "/videos", {
+      method: "POST",
+      redirect: "manual",
+      headers: { cookie, origin: base },
+      body: fields,
+    });
+    assert.equal(result.headers.get("location"), "/admin/videos?updated=1");
+  }
   const visitor = crypto.randomUUID();
   const visitor2 = crypto.randomUUID();
   const targets = [];
@@ -162,10 +187,19 @@ if (!process.env.DATABASE_URL) {
     assert.equal(res.headers.get("location"), "/admin/products");
   }
   try {
+    await saveShort("draft");
+    assert.equal((await fetch(base + shortPath)).status, 404);
+    await saveShort("publish");
+    await checkPage("/", "short-" + id);
+    await checkPage(shortPath, "youtube-nocookie.com/embed/" + shortId);
+    await saveShort("draft");
+    assert.equal((await fetch(base + shortPath)).status, 404);
+    assert(!(await (await fetch(base)).text()).includes("short-" + id));
+    console.log("Channel draft, publication, embed and withdrawal passed");
     await submitProduct("", "draft");
-    const p = db
-      .prepare("SELECT * FROM products WHERE name=?")
-      .get(productName);
+    const [p] = (
+      await db.query("SELECT * FROM products WHERE name=$1", [productName])
+    ).rows;
     assert.equal(p.price, 21550);
     assert.equal(p.published, 0);
     const target = "products/" + p.id;
@@ -198,20 +232,23 @@ if (!process.env.DATABASE_URL) {
     console.log(
       "Product form creation, publication, home display, repeat views and unpublishing passed",
     );
-    db.prepare("INSERT INTO articles VALUES (?,?,?,?)").run(
-      id,
-      JSON.stringify({
+    await db.query(
+      "INSERT INTO articles (id,payload,published,updated) VALUES ($1,$2,$3,$4)",
+      [
         id,
-        title: "private-" + id,
-        paragraphs: ["private"],
-        category: "বিজ্ঞান",
-        image: "moon",
-        video: "https://youtu.be/nr5Pj6GQL2o",
-        url: "",
-        source: "",
-      }),
-      0,
-      new Date().toISOString(),
+        JSON.stringify({
+          id,
+          title: "private-" + id,
+          paragraphs: ["private"],
+          category: "বিজ্ঞান",
+          image: "moon",
+          video: "https://youtu.be/nr5Pj6GQL2o",
+          url: "",
+          source: "",
+        }),
+        0,
+        new Date().toISOString(),
+      ],
     );
     assert.equal((await fetch(base + "/blog/" + id)).status, 404);
     assert.equal((await fetch(base + "/videos/" + id)).status, 404);
@@ -223,7 +260,7 @@ if (!process.env.DATABASE_URL) {
     );
     await checkPage(edit, "private-" + id, cookie);
     await checkPage("/search?q=private-" + id, "কোনো লেখা পাওয়া যায়নি");
-    db.prepare("UPDATE articles SET published=1 WHERE id=?").run(id);
+    await db.query("UPDATE articles SET published=1 WHERE id=$1", [id]);
     await checkPage("/videos/" + id, 'href="/blog/' + id + '"');
     await checkPage("/blog/" + id, "private-" + id);
     for (const type of ["blog", "videos"])
@@ -233,18 +270,22 @@ if (!process.env.DATABASE_URL) {
       "Draft isolation, edit deep link and published article/video passed",
     );
   } finally {
-    db.prepare("DELETE FROM articles WHERE id=?").run(id);
-    db.prepare("DELETE FROM products WHERE name=?").run(productName);
+    await db.query(
+      "DELETE FROM channel_videos WHERE youtube_id=$1 AND title=$2",
+      [shortId, "short-" + id],
+    );
+    await db.query("DELETE FROM articles WHERE id=$1", [id]);
+    await db.query("DELETE FROM products WHERE name=$1", [productName]);
     for (const target of targets) {
-      db.prepare("DELETE FROM page_views WHERE target=?").run(target);
+      await db.query("DELETE FROM page_views WHERE target=$1", [target]);
       for (const key of [visitor, visitor2])
-        db.prepare("DELETE FROM view_receipts WHERE receipt=?").run(
+        await db.query("DELETE FROM view_receipts WHERE receipt=$1", [
           createHash("sha256")
             .update(target + ":" + key)
             .digest("hex"),
-        );
+        ]);
     }
-    db.close();
+    await db.end();
   }
 }
 

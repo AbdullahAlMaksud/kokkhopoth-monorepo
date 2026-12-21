@@ -45,3 +45,12 @@ test("video embeds only use known hosts and identifiers", () => {
   );
   assert.throws(() => embedUrl("http://youtu.be/chhcwk4-esM"));
 });
+
+test("channel shorts use the same embed as watch links", () => {
+  assert.equal(
+    embedUrl("https://www.youtube.com/shorts/I27C1LOvl_8?feature=share"),
+    embedUrl("https://youtu.be/I27C1LOvl_8"),
+  );
+  assert.throws(() => embedUrl("https://www.youtube.com/shorts/invalid"));
+  assert.equal(dailyId([], {}, "2026-12-21"), undefined);
+});

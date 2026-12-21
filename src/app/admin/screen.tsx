@@ -16,7 +16,8 @@ export function Screen({
   section,
   children,
 }: {
-  section: "posts" | "inbox" | "editor" | "products" | "views" | "studio";
+  section:
+    "posts" | "inbox" | "editor" | "products" | "views" | "studio" | "videos";
   children: React.ReactNode;
 }) {
   return (
@@ -35,6 +36,7 @@ export function Screen({
               ["posts", "/admin/posts", "লেখা ও পিন"],
               ["inbox", "/admin/inbox", "ইনবক্স"],
               ["editor", "/admin/posts/new", "নতুন লেখা"],
+              ["videos", "/admin/videos", "ভিডিও"],
               ["studio", "/admin/studio", "ভিডিও স্টুডিও"],
               ["products", "/admin/products", "পণ্য"],
               ["views", "/admin/views", "ভিউ"],
