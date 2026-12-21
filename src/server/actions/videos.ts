@@ -20,16 +20,20 @@ export async function saveVideo(form: FormData) {
     redirect("/admin/videos?invalid=1");
   const db = await sessionClient();
   unwrap(
-    await db
-      .from("channel_videos")
-      .upsert({
-        youtube_id: id,
-        title,
-        published: form.get("state") === "publish",
-        updated: new Date().toISOString(),
-      }),
+    await db.from("channel_videos").upsert({
+      youtube_id: id,
+      title,
+      published: form.get("state") === "publish",
+      updated: new Date().toISOString(),
+    }),
   );
-  for (const path of ["/", "/videos", "/admin/videos", "/admin/views"])
+  for (const path of [
+    "/",
+    "/videos",
+    "/admin/videos",
+    "/admin/views",
+    "/video-service",
+  ])
     revalidatePath(path);
   revalidatePath("/(reader)/videos/[id]", "page");
   redirect("/admin/videos?updated=1");

@@ -11,6 +11,13 @@ import {
 } from "lucide-react";
 import { Button } from "./ui/button";
 
+export const mainLinks = [
+  ["/", "প্রচ্ছদ", Newspaper],
+  ["/videos", "ভিডিও", CirclePlay],
+  ["/blog", "লেখা", BookOpen],
+  ["/video-service", "ভিডিও সেবা", Clapperboard],
+] as const;
+
 export function Brand() {
   return (
     <Link className="brand" href="/">
@@ -25,14 +32,7 @@ export function Header() {
     <header className="mast">
       <Brand />
       <nav aria-label="প্রধান মেনু">
-        {(
-          [
-            ["/", "প্রচ্ছদ", Newspaper],
-            ["/videos", "ভিডিও", CirclePlay],
-            ["/blog", "লেখা", BookOpen],
-            ["/#studio", "ভিডিও সেবা", Clapperboard],
-          ] as const
-        ).map(([href, name, Icon]) => (
+        {mainLinks.map(([href, name, Icon]) => (
           <Link
             key={href}
             href={href}
@@ -77,7 +77,7 @@ export function Footer() {
       <span>বিজ্ঞান ও প্রযুক্তি বাংলায়</span>
       <Link href="/videos">সব ভিডিও</Link>
       <Link href="/blog">সব লেখা</Link>
-      <Link href="/#studio">ভিডিও সেবা</Link>
+      <Link href="/video-service">ভিডিও সেবা</Link>
     </footer>
   );
 }

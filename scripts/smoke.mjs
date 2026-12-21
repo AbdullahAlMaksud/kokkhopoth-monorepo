@@ -12,7 +12,15 @@ async function checkPage(path, marker, session) {
 }
 const home = await checkPage("/", 'href="/videos"');
 assert(home.includes('href="/blog"'));
-assert(home.includes('href="#studio"') && home.includes("ফেসবুকে অর্ডার করুন"));
+assert(
+  home.includes('href="/video-service"') && home.includes("ফেসবুকে অর্ডার করুন"),
+);
+assert(!/href="\/?#(today|videos|blog|studio)"/.test(home));
+const menu = home.match(/<nav[^>]+id="cover-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+for (const route of ["/", "/videos", "/blog", "/video-service", "/saved"])
+  assert(menu?.includes('href="' + route + '"'), route);
+assert(/data-slot="button"[^>]*>সব লেখা দেখুন<svg/.test(home));
+await checkPage("/video-service", "ফেসবুকে অর্ডার করুন");
 await checkPage("/videos", 'href="/videos/moon"');
 await checkPage("/videos/moon", "youtube-nocookie.com/embed/nr5Pj6GQL2o");
 await checkPage("/blog", 'href="/blog/seafloor"');

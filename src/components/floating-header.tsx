@@ -2,21 +2,13 @@ import { useState, type RefObject } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Menu, Search, X } from "lucide-react";
 import { facebook } from "@/lib/channel.mjs";
-import { Brand } from "./site-nav";
+import { Brand, mainLinks } from "./site-nav";
+import { Button } from "./ui/button";
 import styles from "./floating-header.module.css";
-const links = [
-  ["#today", "প্রচ্ছদ"],
-  ["#videos", "ভিডিও"],
-  ["#blog", "লেখা"],
-  ["#studio", "ভিডিও সেবা"],
-] as const;
-
 export function FloatingHeader({
   bar,
-  active,
 }: {
   bar: RefObject<HTMLElement | null>;
-  active: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -37,17 +29,24 @@ export function FloatingHeader({
         data-open={open}
         aria-label="প্রধান মেনু"
       >
-        {links.map(([url, label]) => (
+        {mainLinks.map(([url, label]) => (
           <Link
             key={url}
             href={url}
-            aria-current={active === url ? "location" : undefined}
-            onClick={() => setOpen(false)}
+            aria-current={url === "/" ? "page" : undefined}
+            onClick={() => {
+              setOpen(false);
+              if (url === "/") window.scrollTo({ top: 0 });
+            }}
           >
             {label}
           </Link>
         ))}
-        <Link href="/saved" className={styles.mobileSaved}>
+        <Link
+          href="/saved"
+          onClick={() => setOpen(false)}
+          className={styles.mobileSaved}
+        >
           সংরক্ষিত লেখা
         </Link>
       </nav>
@@ -58,24 +57,29 @@ export function FloatingHeader({
         <Link href="/saved" aria-label="সংরক্ষিত লেখা">
           <Bookmark />
         </Link>
-        <a
-          href={facebook}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="ফেসবুকে শর্ট ভিডিও অর্ডার করুন"
-          className={styles.hire}
-          onClick={() => setOpen(false)}
-        >
-          অর্ডার করুন <ArrowUpRight />
-        </a>
-        <button
+        <Button asChild variant="secondary">
+          <a
+            href={facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ফেসবুকে শর্ট ভিডিও অর্ডার করুন"
+            className={styles.hire}
+            onClick={() => setOpen(false)}
+          >
+            অর্ডার করুন <ArrowUpRight />
+          </a>
+        </Button>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="hover:text-white"
           aria-label={open ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
           aria-controls="cover-menu"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
-        </button>
+        </Button>
       </div>
     </header>
   );

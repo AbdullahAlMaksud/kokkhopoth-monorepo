@@ -66,7 +66,7 @@
   transform: translateY(-3px);
 }
 .home .writing h2,
-.ad h2 {
+.ad :is(h1, h2) {
   font-size: clamp(30px, 3.15vw, 52px);
   font-weight: 750;
   line-height: 1.36;
@@ -152,7 +152,7 @@
 .ad > div {
   padding-block: clamp(72px, 8vw, 138px);
 }
-.ad h2 {
+.ad :is(h1, h2) {
   margin: 22px 0 16px;
 }
 .social {

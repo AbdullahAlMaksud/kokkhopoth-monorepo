@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight, BookOpen, Play } from "lucide-react";
+import { Button } from "./ui/button";
 import { FloatingHeader } from "./floating-header";
 import { BannerLabel, BannerActions } from "./banner";
 import { VideoThumbnail } from "./video-thumbnail";
@@ -12,33 +13,17 @@ export function Cover({ clip }: { clip?: Clip }) {
   const cover = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
 
-  const [active, setActive] = useState("#today");
   useEffect(() => {
     const root = cover.current!;
     const nav = bar.current!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const video = document.getElementById("videos")!;
-    const blog = document.getElementById("blog")!;
-    const studio = document.getElementById("studio")!;
     let frame = 0;
-    let previous = "";
     function update() {
       frame = 0;
       const height = root.offsetHeight;
       const y = Math.max(0, window.scrollY);
       const progress = Math.min(y / height, 1);
-      const section =
-        studio.getBoundingClientRect().top <= window.innerHeight * 0.5
-          ? "#studio"
-          : blog.getBoundingClientRect().top <= 150
-            ? "#blog"
-            : progress >= 0.8
-              ? "#videos"
-              : "#today";
-      if (section !== previous) {
-        previous = section;
-        setActive(section);
-      }
       nav.dataset.scrolled = String(y > 40);
       root.style.setProperty(
         "--shift",
@@ -67,7 +52,7 @@ export function Cover({ clip }: { clip?: Clip }) {
   }, []);
   return (
     <>
-      <FloatingHeader bar={bar} active={active} />
+      <FloatingHeader bar={bar} />
       <section className={styles.cover} ref={cover} id="today">
         <div className={styles.backdrop}>
           <img
@@ -91,23 +76,40 @@ export function Cover({ clip }: { clip?: Clip }) {
             কক্ষপথে।
           </p>
           <BannerActions>
-            <a href="#videos">
-              <Play size={18} fill="currentColor" />
-              ভিডিও দেখুন
-            </a>
-            <a href="#blog">
-              <BookOpen size={20} />
-              লেখা পড়ুন
-            </a>
+            <Button asChild>
+              <Link href="/videos">
+                <Play size={18} fill="currentColor" />
+                ভিডিও দেখুন
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/blog">
+                <BookOpen size={20} />
+                লেখা পড়ুন
+              </Link>
+            </Button>
           </BannerActions>
         </div>
         <div className={styles.bottom}>
-          <a className={styles.scroll} href="#videos">
+          <button
+            type="button"
+            className={styles.scroll}
+            onClick={() =>
+              document
+                .getElementById("videos")
+                ?.scrollIntoView({
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                })
+            }
+          >
             <span>
               <ArrowDown size={19} />
             </span>
             স্ক্রল করুন
-          </a>
+          </button>
           {clip && (
             <Link className={styles.highlight} href={"/videos/" + clip.id}>
               <span className={styles.thumb}>
