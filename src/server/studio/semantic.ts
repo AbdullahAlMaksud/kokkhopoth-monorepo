@@ -1,3 +1,4 @@
+import { library, shotsFor } from "@/lib/studio/motion/plan";
 import { join } from "node:path";
 import { clips, footage } from "@/lib/studio/footage";
 import { entries } from "@/lib/db";
@@ -40,6 +41,18 @@ async function search(queries: string[], documents: string[]) {
         score: d.reduce((sum, x, k) => sum + x * q[k], 0),
       }))
       .sort((a, b) => b.score - a.score),
+  );
+}
+
+export async function planMotion(script: string) {
+  const scenes = storyboard(script);
+  const matches = await search(
+    scenes.map((s) => s.text),
+    library.map((c) => c.description),
+  );
+  return shotsFor(
+    scenes,
+    matches.map((ranking) => library[ranking[0].i].id),
   );
 }
 

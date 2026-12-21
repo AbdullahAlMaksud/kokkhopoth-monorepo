@@ -46,7 +46,7 @@ export function AiEditor({ script, scenes, theme, format, director }: Props) {
         const { direct } = await import("@/server/actions/direct");
         const result = await direct(script, theme, format);
         if (!result.clips) throw new Error(result.error);
-        if (!controller.signal.aborted) setSelected(result.clips);
+        if (!controller.signal.aborted) setSelected(result.clips as Clip[]);
       } else if (tool === "plan") {
         const r = await studioTool(
           "plan",
