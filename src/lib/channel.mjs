@@ -1,4 +1,5 @@
 export const youtube = "https://www.youtube.com/@KokkhopathOfficial";
+export const youtubeChannelId = "UCusoWlt93cXua1NjP00h9LA";
 export const facebook = "https://www.facebook.com/KokkhopothOfficial/";
 
 // Initial public uploads. Later setup runs never change the editor's titles or visibility.

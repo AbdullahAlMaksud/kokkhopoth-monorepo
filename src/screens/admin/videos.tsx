@@ -2,7 +2,9 @@ import { saveVideo } from "@/server/actions/videos";
 import { checkAccess } from "@/server/access";
 import { Screen } from "@/components/admin/screen";
 import { listUploads } from "@/lib/channel-videos";
-import { Button } from "@/components/ui/button";
+import { VideoEntry } from "@/components/admin/video-entry";
+import { VideoActions } from "@/components/admin/video-actions";
+import { ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export const metadata = { title: "চ্যানেলের ভিডিও" };
@@ -18,7 +20,8 @@ export default async function ManageVideos({
     <Screen section="videos">
       <h2 className="text-xl font-bold">চ্যানেলের ভিডিও</h2>
       <p className="my-2 text-sm">
-        একই লিংক আবার দিলে আগের ভিডিওর শিরোনাম ও প্রকাশের অবস্থা বদলাবে।
+        চ্যানেল থেকে ভিডিও বেছে নিন অথবা শিরোনাম ও লিংক দিন। একই লিংক দিলে আগের
+        ভিডিও আপডেট হবে।
       </p>
       {params.invalid && (
         <p role="alert" className="text-red-700">
@@ -26,30 +29,7 @@ export default async function ManageVideos({
         </p>
       )}
       {params.updated && <p role="status">ভিডিও সংরক্ষণ করা হয়েছে।</p>}
-      <form action={saveVideo} className="editor my-6">
-        <label>
-          ভিডিওর শিরোনাম
-          <Input required name="title" maxLength={180} />
-        </label>
-        <label>
-          YouTube বা Shorts লিংক
-          <Input
-            required
-            name="url"
-            type="url"
-            maxLength={1000}
-            placeholder="https://www.youtube.com/shorts/…"
-          />
-        </label>
-        <div className="full flex flex-wrap gap-3">
-          <Button name="state" value="draft" variant="outline">
-            খসড়া রাখুন
-          </Button>
-          <Button name="state" value="publish">
-            প্রকাশ করুন
-          </Button>
-        </div>
-      </form>
+      <VideoEntry saved={videos} />
       {videos.map((v) => (
         <form
           key={v.youtube_id}
@@ -65,7 +45,7 @@ export default async function ManageVideos({
                 target="_blank"
                 rel="noopener"
               >
-                YouTube-এ দেখুন
+                YouTube-এ দেখুন <ExternalLink className="inline size-3" />
               </a>
             </small>
             <Input
@@ -82,16 +62,7 @@ export default async function ManageVideos({
               value={"https://youtu.be/" + v.youtube_id}
             />
           </div>
-          <Button name="state" value={v.published ? "publish" : "draft"}>
-            সংরক্ষণ
-          </Button>
-          <Button
-            name="state"
-            value={v.published ? "draft" : "publish"}
-            variant="outline"
-          >
-            {v.published ? "প্রকাশ তুলে নিন" : "প্রকাশ করুন"}
-          </Button>
+          <VideoActions published={v.published} />
         </form>
       ))}
     </Screen>

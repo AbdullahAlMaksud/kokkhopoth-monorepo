@@ -8,7 +8,7 @@ import { reader } from "./supabase/server";
 import { uploads } from "./channel.mjs";
 import type { Clip } from "./videos";
 
-type Upload = { youtube_id: string; title: string; published: boolean };
+export type Upload = { youtube_id: string; title: string; published: boolean };
 export async function listUploads(includeDrafts = false): Promise<Upload[]> {
   if (!hasStorage)
     return Promise.resolve(

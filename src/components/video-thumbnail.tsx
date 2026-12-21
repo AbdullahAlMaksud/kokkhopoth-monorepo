@@ -9,7 +9,7 @@ export function VideoThumbnail({
   clip,
   variant = "landscape",
 }: {
-  clip: Clip;
+  clip: Pick<Clip, "youtubeId" | "image">;
   variant?: keyof typeof files;
 }) {
   const base = clip.youtubeId

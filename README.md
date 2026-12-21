@@ -28,6 +28,7 @@ Run `npm run dev -- --hostname 127.0.0.1 --port 3127` and visit [the homepage](h
 | Read the daily feature and browse the video carousel | `/` |
 | Filter articles by topic or read an article | `/blog`, `/blog/[id]` |
 | Browse videos or open a player | `/videos`, `/videos/[id]` |
+| See short video examples and request production | `/video-service` |
 | Search titles and topics or open browser bookmarks | `/search`, `/saved` |
 | Sign in, manage articles, and schedule featured stories | `/admin`, `/admin/posts` |
 | Publish YouTube videos and Shorts independently of articles | `/admin/videos` |
@@ -42,7 +43,9 @@ Run `npm run dev -- --hostname 127.0.0.1 --port 3127` and visit [the homepage](h
 
 ### Channel videos
 
-Use `/admin/videos` to enter a title and a YouTube watch, Shorts or share URL. Save a draft or publish immediately. The homepage shows the latest twelve published uploads. Updating the title of an existing upload keeps its URL. The initial five uploads came from [Kokkhopoth on YouTube](https://www.youtube.com/@KokkhopathOfficial). Add new uploads through the editor. Video production inquiries link to [the Facebook page](https://www.facebook.com/KokkhopothOfficial/).
+At `/admin/videos`, select **চ্যানেল থেকে খুঁজুন** to search recent public uploads from [Kokkhopoth on YouTube](https://www.youtube.com/@KokkhopathOfficial) and saved videos by title or video ID. This uses the channel’s public Atom feed and requires no YouTube API key. Choosing a result fills in the form and preserves any title already edited on the site. For older uploads or if YouTube is unavailable, enter a title and paste a YouTube watch, Shorts or share URL.
+
+Save a draft or publish when ready. Reusing a video ID updates the existing entry. The homepage shows up to twelve published uploads. The short video service page links to [Facebook](https://www.facebook.com/KokkhopothOfficial/) for orders.
 
 ### Video studio
 
