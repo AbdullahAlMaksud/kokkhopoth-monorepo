@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkAccess } from "../screen";
+import { checkAccess } from "@/server/access";
 import { query } from "@/lib/db";
 import { products } from "@/lib/catalog";
 

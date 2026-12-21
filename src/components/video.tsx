@@ -1,3 +1,4 @@
+import { VideoThumbnail } from "./video-thumbnail";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { embedUrl } from "@/lib/video.mjs";
@@ -11,16 +12,7 @@ export function VideoCard({ clip }: { clip: Clip }) {
       aria-label={clip.title}
       draggable={false}
     >
-      <img
-        src={
-          clip.youtubeId
-            ? "https://i.ytimg.com/vi/" + clip.youtubeId + "/hqdefault.jpg"
-            : "/images/" + clip.image + ".webp"
-        }
-        alt=""
-        loading="lazy"
-        draggable={false}
-      />
+      <VideoThumbnail clip={clip} />
       <span className="play">
         <Play size={21} fill="currentColor" />
       </span>

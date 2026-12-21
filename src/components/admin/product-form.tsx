@@ -4,7 +4,7 @@ import { products, type Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { saveProduct } from "./actions";
+import { saveProduct } from "@/server/actions/products";
 export function ProductForm({ item }: { item?: Product }) {
   const [error, action, pending] = useActionState(saveProduct, "");
   const [cover, setCover] = useState(

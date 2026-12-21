@@ -1,31 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Bookmark,
-  BookOpen,
-  Menu,
-  Play,
-  Search,
-  X,
-} from "lucide-react";
-import { Brand } from "./site-nav";
+import { ArrowDown, ArrowUpRight, BookOpen, Play } from "lucide-react";
+import { FloatingHeader } from "./floating-header";
+import { BannerLabel, BannerActions } from "./banner";
+import { VideoThumbnail } from "./video-thumbnail";
 import type { Clip } from "@/lib/videos";
-import styles from "./landing.module.css";
-
-const links = [
-  ["#today", "প্রচ্ছদ"],
-  ["#videos", "ভিডিও"],
-  ["#blog", "লেখা"],
-  ["/products", "পণ্য"],
-] as const;
+import styles from "./cover.module.css";
 
 export function Cover({ clip }: { clip?: Clip }) {
   const cover = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
+
   const [active, setActive] = useState("#today");
   useEffect(() => {
     const root = cover.current!;
@@ -78,61 +64,7 @@ export function Cover({ clip }: { clip?: Clip }) {
   }, []);
   return (
     <>
-      <header
-        ref={bar}
-        className={styles.bar}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setOpen(false);
-        }}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-        }}
-      >
-        <Brand />
-        <nav
-          id="cover-menu"
-          className={styles.links}
-          data-open={open}
-          aria-label="প্রধান মেনু"
-        >
-          {links.map(([url, label]) => (
-            <Link
-              key={url}
-              href={url}
-              aria-current={active === url ? "location" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link href="/saved" className={styles.mobileSaved}>
-            সংরক্ষিত লেখা
-          </Link>
-        </nav>
-        <div className={styles.tools}>
-          <Link href="/search" aria-label="লেখা খুঁজুন">
-            <Search />
-          </Link>
-          <Link href="/saved" aria-label="সংরক্ষিত লেখা">
-            <Bookmark />
-          </Link>
-          <a
-            href="#studio"
-            className={styles.hire}
-            onClick={() => setOpen(false)}
-          >
-            ভিডিও বানান <ArrowUpRight />
-          </a>
-          <button
-            aria-label={open ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
-            aria-controls="cover-menu"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
+      <FloatingHeader bar={bar} active={active} />
       <section className={styles.cover} ref={cover} id="today">
         <div className={styles.backdrop}>
           <img
@@ -145,10 +77,7 @@ export function Cover({ clip }: { clip?: Clip }) {
           <div className={styles.dust} />
         </div>
         <div className={styles.intro}>
-          <div className={styles.kicker}>
-            <span />
-            বিজ্ঞান ও প্রযুক্তি
-          </div>
+          <BannerLabel>বিজ্ঞান ও প্রযুক্তি</BannerLabel>
           <h1>
             বিজ্ঞানের গল্প,
             <br />
@@ -158,7 +87,7 @@ export function Cover({ clip }: { clip?: Clip }) {
             মহাকাশ থেকে সমুদ্রের গভীরতা, চেনা পৃথিবীর অচেনা সব গল্প দেখুন আর পড়ুন
             কক্ষপথে।
           </p>
-          <div className={styles.ctas}>
+          <BannerActions>
             <a href="#videos">
               <Play size={18} fill="currentColor" />
               ভিডিও দেখুন
@@ -167,7 +96,7 @@ export function Cover({ clip }: { clip?: Clip }) {
               <BookOpen size={20} />
               লেখা পড়ুন
             </a>
-          </div>
+          </BannerActions>
         </div>
         <div className={styles.bottom}>
           <a className={styles.scroll} href="#videos">
@@ -179,16 +108,7 @@ export function Cover({ clip }: { clip?: Clip }) {
           {clip && (
             <Link className={styles.highlight} href={"/videos/" + clip.id}>
               <span className={styles.thumb}>
-                <img
-                  src={
-                    clip.youtubeId
-                      ? "https://i.ytimg.com/vi/" +
-                        clip.youtubeId +
-                        "/frame0.jpg"
-                      : "/images/" + clip.image + ".webp"
-                  }
-                  alt=""
-                />
+                <VideoThumbnail clip={clip} variant="compact" />{" "}
                 <Play fill="white" size={16} />
               </span>
               <span>

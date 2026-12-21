@@ -1,0 +1,247 @@
+.reading h1 {
+  font: 750 clamp(2.65rem, 4.3vw, 4.7rem)/1.27 var(--serif);
+  text-wrap: balance;
+  margin: 0 0 24px;
+}
+a.read {
+  background: #ffbe7b;
+  color: #1c1512;
+  box-shadow: none;
+  text-shadow: none;
+  border-radius: 32px;
+  padding: 0 24px;
+  height: 49px;
+  font-size: 16px;
+  font-weight: 650;
+  gap: 10px;
+}
+a.read:hover {
+  background: #ffd3a6;
+  transform: translateY(-2px);
+}
+.citation:hover {
+  text-decoration: underline;
+}
+.clip {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #09172a;
+  color: white;
+  text-align: left;
+}
+.clip:focus-visible {
+  outline-offset: -4px;
+}
+.clip img,
+.clip:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+.clip:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #030814f7, #050c1da3 24%, transparent 65%);
+}
+.clip:hover img {
+  transform: scale(1.04);
+}
+.play {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  padding-left: 3px;
+  background: #08112670;
+  backdrop-filter: blur(6px);
+  border-color: #fffc;
+}
+.caption {
+  position: absolute;
+  bottom: 7%;
+  left: 5%;
+  right: 5%;
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.caption small {
+  display: block;
+  margin-top: 5px;
+  font: 400 13px/1.5 var(--serif);
+  color: #d5ddec;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.block {
+  padding: 76px 0;
+}
+.section-head,
+footer {
+  justify-content: space-between;
+  gap: 18px;
+}
+.section-head {
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.section-head h1,
+.section-head h2 {
+  font: 750 clamp(27px, 3vw, 42px)/1.4 var(--serif);
+}
+.post small,
+.reading small {
+  color: #53647b;
+  font-size: 15px;
+  font-weight: 500;
+}
+.articles {
+  display: grid;
+  gap: 24px;
+}
+.reading img {
+  width: 100%;
+  border-radius: 18px;
+}
+.filters {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filters :is(button, a) {
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: 24px;
+  height: 40px;
+  padding-inline: 17px;
+}
+.filters [aria-current],
+.filters [aria-pressed="true"] {
+  color: #fff;
+  background: #111f36;
+}
+.articles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.post {
+  background: white;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px #16294d09;
+}
+.post img {
+  aspect-ratio: 2;
+  object-fit: cover;
+  width: 100%;
+}
+.post a > div {
+  padding: 22px;
+}
+.post h3 {
+  font: 700 23px/1.5 var(--serif);
+  margin: 8px 0;
+}
+.post p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #556178;
+}
+.post:hover h3 {
+  color: var(--red);
+}
+.post .round {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #071125a8;
+  color: white;
+}
+footer {
+  border-top: 1px solid #d9dfec;
+  padding: 34px 0;
+  color: #465264;
+  flex-wrap: wrap;
+}
+footer .brand {
+  color: var(--ink);
+}
+.player {
+  border: 0;
+  border-radius: 14px;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #070e1d;
+}
+.citation {
+  color: #275ea1;
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reader-head {
+  background: #080f20;
+}
+.reading {
+  max-width: 740px;
+  width: 89%;
+  margin: 64px auto;
+}
+.reading h1 {
+  font-size: clamp(32px, 4vw, 55px);
+  margin: 14px 0;
+}
+.reading .actions {
+  margin: 24px 0;
+}
+.reading .actions span {
+  margin-right: auto;
+}
+.reading .round {
+  border-color: #ccd4e3;
+}
+.reading .round:hover {
+  background: #dee7f3;
+}
+.reading img {
+  max-height: 390px;
+  object-fit: cover;
+}
+.reading p {
+  font-size: 20px;
+  line-height: 1.95;
+  margin: 24px 0;
+}
+.reading .citation {
+  margin: 18px 0;
+}
+.notice:not(:empty) {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 22px;
+  background: #17233b;
+  color: #fff;
+  border-radius: 16px;
+  z-index: 6;
+  box-shadow: 0 3px 18px #030a2140;
+  white-space: nowrap;
+}

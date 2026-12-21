@@ -1,0 +1,92 @@
+.mast,
+footer,
+.block {
+  width: min(89%, 1380px);
+  margin-inline: auto;
+}
+.mast,
+.brand,
+.tools,
+nav,
+nav a,
+.actions,
+.section-head,
+footer,
+.filters {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0;
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  font: 800 30px/1.3 var(--serif);
+  gap: 10px;
+  white-space: nowrap;
+}
+.brand img {
+  border-radius: 50%;
+  background: white;
+  object-fit: contain;
+  aspect-ratio: 1;
+  padding: 2px;
+  width: 44px;
+  height: 44px;
+}
+nav,
+.round,
+.play {
+  background: #b0c4ee19;
+  backdrop-filter: blur(18px);
+  border: 1px solid #ffffff36;
+  border-radius: 40px;
+}
+nav {
+  gap: 2px;
+  padding: 5px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+nav a {
+  gap: 8px;
+  font-size: 15px;
+  white-space: nowrap;
+  padding: 9px 18px;
+  border-radius: 40px;
+  color: #eef2fc;
+}
+nav svg {
+  width: 17px;
+  height: 17px;
+}
+nav a[aria-current],
+nav a:hover,
+.round:hover {
+  background: #ffffff29;
+  color: #fff;
+}
+nav a[aria-current] svg {
+  color: #ffbc75;
+}
+.tools,
+.actions {
+  gap: 12px;
+}
+:is(button, a).round {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: inherit;
+}
+.round svg,
+.read svg {
+  width: 19px;
+  height: 19px;
+}

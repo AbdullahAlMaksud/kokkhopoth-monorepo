@@ -1,16 +1,7 @@
-import { authorized } from "@/lib/auth";
-import { hasStorage } from "@/lib/db";
-import { redirect } from "next/navigation";
 import { Brand } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
-import { signOut } from "./actions";
+import { signOut } from "@/server/actions/editor";
 import Link from "next/link";
-
-export async function checkAccess(path: string) {
-  if (!(await authorized()))
-    redirect("/admin?next=" + encodeURIComponent(path));
-  if (!hasStorage) redirect("/admin");
-}
 
 export function Screen({
   section,

@@ -1,0 +1,52 @@
+@theme inline {
+  --color-background: #fff;
+  --color-foreground: #122039;
+  --color-primary: #122039;
+  --color-primary-foreground: #fff;
+  --color-muted: #edf1f7;
+  --color-muted-foreground: #586275;
+  --color-secondary: #e7edf6;
+  --color-secondary-foreground: #13223a;
+  --color-accent: #e7edf6;
+  --color-accent-foreground: #152239;
+  --color-border: #d7deea;
+  --color-input: #cdd5e3;
+  --color-ring: #4285e8;
+  --color-destructive: #b02338;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #10192a;
+  --red: #bf324d;
+  --serif: "Noto Serif Variable", "Noto Serif Bengali Variable", serif;
+}
+html {
+  scroll-padding-top: 18px;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+body {
+  background: #f6f8fc;
+  color: var(--ink);
+  font: 16px/1.7 var(--serif);
+  margin: 0;
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #529eff;
+  outline-offset: 4px;
+}

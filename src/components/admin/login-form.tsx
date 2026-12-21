@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Brand } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { destination } from "./destination";
+import { destination } from "@/lib/admin-destination";
 
 export function LoginForm({
   next,

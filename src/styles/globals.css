@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./base.css";
+@import "./navigation.css";
+@import "./reading.css";
+@import "./responsive.css";
+@import "./editor.css";
+@import "./catalog.css";

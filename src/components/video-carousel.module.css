@@ -1,0 +1,198 @@
+.head,
+.controls,
+.controls a,
+.channel {
+  display: flex;
+  align-items: center;
+}
+.controls button,
+.slide span,
+.channel span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.reel {
+  margin-inline: auto;
+  width: var(--wrap);
+}
+.controls button,
+.slide span {
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  border: 1px solid #ffffff69;
+}
+.slide img,
+.slide a:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.cinema {
+  background: #07111e;
+  position: relative;
+  z-index: 1;
+  color: white;
+  scroll-margin-top: -18px;
+}
+.reel {
+  transform: translateY(var(--reveal, 0px));
+  padding: clamp(110px, 14vh, 160px) 0 90px;
+}
+.head {
+  justify-content: space-between;
+  margin-bottom: 30px;
+  gap: 20px;
+  align-items: flex-end;
+}
+.head h2 {
+  font-size: clamp(30px, 3.15vw, 52px);
+  font-weight: 750;
+  line-height: 1.36;
+}
+.channel {
+  gap: 9px;
+  margin-bottom: 14px;
+  color: #cdd9e8;
+  width: fit-content;
+  font-size: 15px;
+}
+.channel span {
+  background: #f33436;
+  border-radius: 5px;
+  width: 25px;
+  height: 17px;
+  color: white;
+}
+.controls {
+  gap: 9px;
+}
+.controls a {
+  margin-right: 18px;
+  gap: 7px;
+}
+.controls button:hover {
+  color: #061120;
+  background: var(--sun);
+  border-color: var(--sun);
+}
+.window {
+  overflow: hidden;
+  border-radius: 18px;
+}
+.strip {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+  margin-left: -22px;
+}
+.slide {
+  flex: 0 0 23%;
+  min-width: 0;
+  padding-left: 22px;
+}
+.slide a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  aspect-ratio: 9/15;
+  background: #152b44;
+  padding: 20px;
+}
+.slide img {
+  transition: transform 0.5s;
+}
+.slide a:hover img {
+  transform: scale(1.06);
+}
+.slide a:focus-visible {
+  outline-offset: -4px;
+}
+.slide a:after {
+  content: "";
+  background: linear-gradient(0deg, #000b1bfa, transparent 58%);
+}
+.slide span {
+  background: #08172d78;
+  backdrop-filter: blur(8px);
+}
+.slide h3 {
+  font-size: clamp(18px, 1.56vw, 25px);
+  line-height: 1.55;
+  font-weight: 650;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 1050px) {
+  .slide {
+    flex-basis: 30%;
+  }
+}
+@media (max-width: 850px) {
+  .slide {
+    flex-basis: 38%;
+  }
+}
+@media (max-width: 640px) {
+  .reel {
+    padding: 90px 0 50px;
+  }
+  .head {
+    margin-bottom: 22px;
+    gap: 6px;
+  }
+  .head h2 {
+    font-size: 26px;
+  }
+  .channel {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .controls button {
+    width: 35px;
+    height: 35px;
+  }
+  .controls a {
+    font-size: 14px;
+    margin-right: 4px;
+    gap: 3px;
+  }
+  .controls a svg {
+    display: none;
+  }
+  .strip {
+    margin-left: -14px;
+  }
+  .slide {
+    padding-left: 14px;
+    flex-basis: 65%;
+  }
+  .slide a {
+    padding: 16px;
+  }
+  .slide h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .head h2 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    transform: none;
+  }
+}

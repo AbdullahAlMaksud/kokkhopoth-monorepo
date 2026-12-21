@@ -1,0 +1,129 @@
+.auth {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background:
+    linear-gradient(100deg, #06112beb, #07122655),
+    url(/images/orbit.webp) center/cover;
+}
+.auth form,
+.admin .desk-panel {
+  background: #fff;
+  border: 1px solid #e3e8f2;
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 36px);
+}
+.auth form {
+  width: min(90%, 410px);
+  display: grid;
+  gap: 22px;
+}
+.auth h1,
+.admin h1 {
+  font: 700 28px/1.5 var(--serif);
+}
+.auth [role="alert"] {
+  color: #b32f3e;
+}
+.admin {
+  max-width: 1080px;
+  width: 92%;
+  margin: auto;
+  padding-bottom: 60px;
+}
+.admin header,
+.desk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.admin header {
+  padding: 22px 0;
+  border-bottom: 1px solid #dbe1ed;
+  margin-bottom: 24px;
+}
+.admin [data-slot="button"],
+.auth button {
+  height: 42px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+.admin .desk-row {
+  padding: 16px 0;
+}
+.admin .entry {
+  border-top: 1px solid #dde2ef;
+}
+.entry > div:first-child {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry h2 {
+  font-weight: 600;
+  font-size: 17px;
+}
+.entry a:hover {
+  text-decoration: underline;
+}
+.admin small,
+.editor p,
+.admin [role="status"] {
+  color: #4f607c;
+  font-size: 14px;
+}
+.desk-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin [role="status"]:not(:empty) {
+  padding: 10px;
+  background: #e0eefc;
+  border-radius: 9px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+}
+.editor .full {
+  grid-column: 1/-1;
+}
+.editor select,
+.editor input,
+.auth input,
+.editor textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #cbd4e2;
+  padding: 10px 12px;
+  background: white;
+  font-size: 16px;
+  border-radius: 10px;
+  min-height: 46px;
+  margin: 6px 0;
+}
+.editor textarea {
+  height: 280px;
+  line-height: 1.8;
+  resize: vertical;
+}
+.editor p {
+  margin-top: 8px;
+}
+@media (max-width: 660px) {
+  .editor {
+    grid-template-columns: 1fr;
+  }
+  .admin [data-slot="button"] {
+    font-size: 14px;
+    padding-inline: 11px;
+  }
+  .admin h1 {
+    font-size: 23px;
+  }
+}
