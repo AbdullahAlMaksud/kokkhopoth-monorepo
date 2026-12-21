@@ -31,7 +31,7 @@ export function ViewCount({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ target, visitor }),
         });
-        if (!response.ok || !active) return;
+        if (response.status === 204 || !response.ok || !active) return;
         const data = await response.json();
         if (active && Number.isSafeInteger(data.total))
           setStats({ target, total: data.total });

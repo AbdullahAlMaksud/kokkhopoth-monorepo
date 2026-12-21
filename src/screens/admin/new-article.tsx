@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { query, type FeedItem } from "@/lib/db";
+import { inbox } from "@/lib/db";
 import { checkAccess } from "@/server/access";
 import { Screen } from "@/components/admin/screen";
 import { Editor } from "@/components/admin/article-editor";
@@ -18,11 +18,7 @@ export default async function NewPage({
   );
   if (source !== undefined && (typeof source !== "string" || !source))
     notFound();
-  const [item] = source
-    ? await query<FeedItem>("SELECT title,source,url FROM inbox WHERE url=$1", [
-        source,
-      ])
-    : [];
+  const [item] = source ? await inbox(source) : [];
   if (source && !item) notFound();
   return (
     <Screen section="editor">

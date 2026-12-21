@@ -15,9 +15,8 @@ async function post(route, data) {
 for (const name of ["plan", "render"])
   assert.equal((await post("studio/" + name, {})).status, 403);
 const auth = await post("auth/sign-in/email", {
-  email: process.env.ADMIN_EMAIL,
-  password: process.env.ADMIN_PASSWORD,
-  rememberMe: false,
+  email: process.env.EDITOR_EMAIL,
+  password: process.env.EDITOR_PASSWORD,
 });
 assert.equal(auth.status, 200);
 cookie = auth.headers

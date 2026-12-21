@@ -1,10 +1,15 @@
 import "server-only";
-import { hasStorage, query } from "./db";
+import {
+  configured as hasStorage,
+  unwrap,
+  publicClient,
+} from "./supabase/client";
+import { reader } from "./supabase/server";
 import { uploads } from "./channel.mjs";
 import type { Clip } from "./videos";
 
 type Upload = { youtube_id: string; title: string; published: boolean };
-export function listUploads(includeDrafts = false) {
+export async function listUploads(includeDrafts = false): Promise<Upload[]> {
   if (!hasStorage)
     return Promise.resolve(
       uploads.map(([youtube_id, title]) => ({
@@ -13,11 +18,14 @@ export function listUploads(includeDrafts = false) {
         published: true,
       })),
     );
-  return query<Upload>(
-    "SELECT youtube_id,title,published FROM channel_videos " +
-      (includeDrafts ? "" : "WHERE published ") +
-      "ORDER BY updated DESC, youtube_id",
-  );
+  const db = await reader(includeDrafts);
+  let req = db
+    .from("channel_videos")
+    .select("youtube_id,title,published")
+    .order("updated", { ascending: false })
+    .order("youtube_id");
+  if (!includeDrafts) req = req.eq("published", true);
+  return unwrap(await req) ?? [];
 }
 function asClip(row: Upload): Clip {
   return {
@@ -36,12 +44,14 @@ export async function channelClip(id: string) {
   if (!/^yt-[\w-]{11}$/.test(id)) return;
   const key = id.slice(3);
   const row = hasStorage
-    ? (
-        await query<Upload>(
-          "SELECT youtube_id,title,published FROM channel_videos WHERE youtube_id=$1 AND published",
-          [key],
-        )
-      )[0]
+    ? unwrap(
+        await publicClient()
+          .from("channel_videos")
+          .select("youtube_id,title,published")
+          .eq("youtube_id", key)
+          .eq("published", true)
+          .maybeSingle(),
+      )
     : (await listUploads()).find((v) => v.youtube_id === key);
   if (row) return asClip(row);
 }

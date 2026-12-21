@@ -3,7 +3,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkAccess } from "@/server/access";
-import { query } from "@/lib/db";
+import { sessionClient } from "@/lib/supabase/server";
+import { unwrap } from "@/lib/supabase/client";
 import { products } from "@/lib/catalog";
 
 const covers = products.map((p) => "/images/" + p.image + ".webp");
@@ -40,23 +41,21 @@ export async function saveProduct(_previous: string, form: FormData) {
     return "নাম, বিবরণ, দাম ও ছবির লিংক যাচাই করুন। দাম সর্বোচ্চ ৭ অঙ্ক ও দশমিকের পর ২ অঙ্ক হতে পারে।";
   const data = result.data;
   const id = data.id || crypto.randomUUID();
-  const values = [
-    data.name,
-    data.type,
-    data.description,
-    data.image,
-    data.price,
-    Number(data.state === "published"),
-    new Date().toISOString(),
+  const db = await sessionClient();
+  const { state, ...rest } = data;
+  const values = {
+    ...rest,
     id,
-  ];
-  const rows = await query<{ id: string }>(
-    data.id
-      ? "UPDATE products SET name=$1,type=$2,description=$3,image=$4,price=$5,published=$6,updated=$7 WHERE id=$8 RETURNING id"
-      : "INSERT INTO products(name,type,description,image,price,published,updated,id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id",
-    values,
+    published: state === "published",
+    updated: new Date().toISOString(),
+  };
+  const table = db.from("products");
+  const rows = unwrap(
+    await (
+      data.id ? table.update(values).eq("id", id) : table.insert(values)
+    ).select("id"),
   );
-  if (!rows.length) return "পণ্যটি পাওয়া যায়নি।";
+  if (!rows?.length) return "পণ্যটি পাওয়া যায়নি।";
   for (const path of [
     "/",
     "/products",

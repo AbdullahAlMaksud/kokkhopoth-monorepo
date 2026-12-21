@@ -1,3 +1,4 @@
+import { AuthRedirect } from "@/components/admin/security/link-redirect";
 import "@fontsource-variable/noto-serif";
 import "lenis/dist/lenis.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -13,6 +14,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn">
       <body>
+        <AuthRedirect />
         <SmoothScroll />
         {children}
       </body>

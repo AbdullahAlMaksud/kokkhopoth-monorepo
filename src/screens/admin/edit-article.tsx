@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { query } from "@/lib/db";
+import { findEntry } from "@/lib/db";
 import type { Story } from "@/lib/content";
 import { checkAccess } from "@/server/access";
 import { Screen } from "@/components/admin/screen";
@@ -12,12 +12,9 @@ export default async function EditPage({
 }) {
   const { id } = await params;
   await checkAccess("/admin/posts/" + id + "/edit");
-  const [row] = await query<{ payload: string; published: number }>(
-    "SELECT payload,published FROM articles WHERE id=$1",
-    [id],
-  );
+  const row = await findEntry(id, true);
   if (!row) notFound();
-  const { paragraphs, ...fields }: Story = JSON.parse(row.payload);
+  const { paragraphs, ...fields }: Story = row.story;
   return (
     <Screen section="editor">
       <Editor

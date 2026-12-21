@@ -1,9 +1,10 @@
 import "server-only";
-import { authorized } from "@/lib/auth";
-import { hasStorage } from "@/lib/db";
+import { currentMember } from "@/lib/auth";
+import { canVisit, defaultPage } from "@/lib/roles";
 import { redirect } from "next/navigation";
 export async function checkAccess(path: string) {
-  if (!(await authorized()))
-    redirect("/admin?next=" + encodeURIComponent(path));
-  if (!hasStorage) redirect("/admin");
+  const member = await currentMember();
+  if (!member) redirect("/admin?next=" + encodeURIComponent(path));
+  if (!canVisit(member.role, path)) redirect(defaultPage(member.role));
+  return member;
 }

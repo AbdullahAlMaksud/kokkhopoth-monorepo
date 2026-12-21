@@ -3,7 +3,9 @@ import { authorized, clearSession } from "@/lib/auth";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { article, query, saveEntry } from "@/lib/db";
+import { sessionClient } from "@/lib/supabase/server";
+import { unwrap } from "@/lib/supabase/client";
+import { article, saveEntry } from "@/lib/db";
 import { refreshFeed } from "@/lib/collect.mjs";
 import { embedUrl } from "@/lib/video.mjs";
 
@@ -16,7 +18,7 @@ async function requireEditor() {
 }
 export async function sync() {
   await requireEditor();
-  const result = await refreshFeed(query);
+  const result = await refreshFeed(await sessionClient());
   revalidatePath("/admin/inbox");
   return result;
 }
@@ -24,10 +26,8 @@ export async function pin(day: string, id: string) {
   await requireEditor();
   z.iso.date().parse(day);
   if (!(await article(id))) throw Error("Only published stories may be pinned");
-  await query(
-    "INSERT INTO daily_pins(day,story_id) VALUES ($1,$2) ON CONFLICT(day) DO UPDATE SET story_id=excluded.story_id",
-    [day, id],
-  );
+  const db = await sessionClient();
+  unwrap(await db.from("daily_pins").upsert({ day, story_id: id }));
   updateTag("news");
   revalidatePath("/");
   revalidatePath("/admin/posts");

@@ -1,45 +1,24 @@
 # Kokkhopoth
 
-Kokkhopoth is a Bengali science and technology magazine. Readers can explore a daily featured story, browse articles and videos, bookmark posts, and discover e-books and science instruments. A single editor manages the site through a private dashboard.
+Kokkhopoth is a Bengali science and technology magazine. Readers can explore a daily featured story, browse articles and videos, bookmark posts, and discover e-books and science instruments. Owners, editors and viewers have separate dashboard permissions.
 
-Built with Next.js App Router, Node.js 24, TypeScript, Tailwind CSS, shadcn/ui, and Better Auth. The site, editorial tools, authentication and view counters share PostgreSQL. Local development uses Docker Compose and production uses Neon.
+Built with Next.js App Router, Node.js 24, TypeScript, Tailwind CSS, shadcn/ui, and Supabase Auth. Data access uses the Supabase Data API with PostgreSQL row level security (RLS).
 
 [Quick start](#local) · [Publishing](#editor) · [Products and views](#catalog) · [Deployment](#deploy) · [Testing](#tests) · [Architecture and costs (Bengali)](docs/blog-plan.bn.md)
 
 <a id="local"></a>
 ## Quick start
 
-Install Node.js 24, npm, Git and Docker Compose. From the repository root, install the dependencies and create a local environment file if one does not already exist.
+Use Node.js 24 and npm. Run `npm ci` and copy `.env.example` to `.env.local`. Set only these two values from Supabase Connect → Framework → Next.js.
 
-```sh
-npm ci
-test -f .env.local || cp .env.example .env.local
-```
-
-Edit `.env.local` using [.env.example](.env.example) as a reference. Run `openssl rand -hex 32` three times. Use independent values for the local PostgreSQL password, the editor password and the session secret. Replace `REPLACE_ME` in the local connection URL with the value of `POSTGRES_PASSWORD`.
-
-| Variable | Purpose |
+| Variable | Value |
 | --- | --- |
-| `ADMIN_EMAIL` | Email address of the authorized editor. The local example uses `admin@kokkhopoth.local`. |
-| `ADMIN_PASSWORD` | Initial editor password, 16–128 characters. The setup script and local smoke test use it. |
-| `BETTER_AUTH_SECRET` | Random session secret of at least 32 characters. |
-| `BETTER_AUTH_URL` | Exact site origin. Use `http://127.0.0.1:3127` locally and the public HTTPS origin in production. |
-| `DATABASE_URL` | PostgreSQL connection URL. Use the Neon pooled TLS URL for production. |
-| `GEMINI_API_KEY` | Enables Gemini translation and video script drafting. |
-| `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.5-flash-lite`. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Your public `sb_publishable_…` key |
 
-Create the local database and editor account, then start the development server.
+Use a dedicated Supabase project for development if you plan to test writes. Never put a secret key, service role key, or database password in either field. Without configuration the reader shows the bundled articles and videos, and publishing is disabled. No alternative database is selected.
 
-```sh
-docker compose --env-file .env.local up -d --wait postgres
-npm run db:setup
-npm run admin:setup -- --local
-npm run dev -- --hostname 127.0.0.1 --port 3127
-```
-
-Open the [homepage](http://127.0.0.1:3127/) or [editor sign-in page](http://127.0.0.1:3127/admin). Sign in with `ADMIN_EMAIL` and the password used during setup. Use the exact host in `BETTER_AUTH_URL` because browsers treat `localhost` and `127.0.0.1` as different origins.
-
-The local database listens on loopback port 55432 with a persistent Docker volume. Setup seeds the initial stories, pins and channel uploads without replacing existing rows. Better Auth stores a password hash in the database. Repeating setup or changing `ADMIN_PASSWORD` leaves an existing password unchanged. Public registration is disabled. Sessions last eight hours.
+Run `npm run dev -- --hostname 127.0.0.1 --port 3127` and visit [the homepage](http://127.0.0.1:3127/) or [the editor](http://127.0.0.1:3127/admin).
 
 <a id="editor"></a>
 ## Publishing
@@ -75,12 +54,7 @@ The public demo at `/studio-demo` uses an editable sample script and renders loc
 
 ### Manual collection
 
-You can also run the worker from a trusted terminal. Choose the command for your database. Each run processes one batch and exits. The project has no scheduled collection job or public collection endpoint.
-
-```sh
-npm run collect -- --local   # Require a loopback PostgreSQL connection
-npm run collect              # PostgreSQL configured by DATABASE_URL
-```
+Use the inbox to collect headlines as a signed-in editor. For a command-line collection run, supply `EDITOR_EMAIL` and `EDITOR_PASSWORD` only to the local process running `npm run collect`. These values are never required on Vercel.
 
 <a id="catalog"></a>
 ## Products and views
@@ -100,20 +74,20 @@ The dashboard at `/admin/views` reports views for the homepage and published art
 The browser keeps a random identifier in local storage. The server stores a page-specific hash and expiry time to suppress repeat views. Clearing local storage, blocking scripts, or automated traffic can affect the totals.
 
 <a id="deploy"></a>
-## Deploy to Vercel with Neon PostgreSQL
+## Deploy to Vercel with Supabase
 
-1. Create a Neon database. In a trusted terminal, set the production values for `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. Use separate credentials for development, preview, and production.
-2. Before the first deployment, create the content tables, run the Better Auth migrations, and provision the editor account. These commands leave local PostgreSQL data in place and do not copy it to Neon.
+1. In a new Supabase project apply each SQL file under `supabase/migrations` in filename order once, followed by `supabase/seed.sql`. The seed preserves existing rows. The SQL uses Supabase Auth, the default public API schema and the built-in anon and authenticated roles.
+2. In Auth → URL Configuration, set Site URL to the production origin and allow the exact `/admin/forgot-password` URL on that origin. Disable open registration for this private dashboard. Set up SMTP in Supabase if recipients are outside the project team. See [email delivery limits](https://supabase.com/docs/guides/auth/auth-smtp).
+3. Set only the two public variables in Vercel Production and deploy. Invite the owner via Authentication → Users. Use their verified Auth UUID in SQL Editor to assign the first owner, once.
 
-   ```sh
-   npm run db:setup
-   npm run admin:setup
-   ```
+```sql
+insert into public.team_members(id,email,name,role)
+select id,email,'মালিক','owner' from auth.users
+where id = 'REPLACE_WITH_OWNER_UUID'::uuid and (invited_at is not null or email_confirmed_at is not null);
+```
 
-3. In Vercel, select the repository root, the Next.js preset, and Node.js 24. Set `DATABASE_URL`, `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` as server-side environment variables. Add the Gemini settings if you use translation. Omit `ADMIN_PASSWORD` from the deployed app. Keep secrets out of variables prefixed with `NEXT_PUBLIC_`.
-4. After deployment, verify sign-in, draft privacy, homepage scheduling, view counts, and sign-out. Vercel production builds require a PostgreSQL connection. Preview builds without storage display bundled examples with publishing disabled.
-
-Review [Vercel’s terms](https://vercel.com/legal/terms) before using the site commercially.
+4. Open the invitation link to set a password. Use `/admin/account` to change passwords and `/admin/forgot-password` for email recovery. Invite other users in Supabase Auth, then use `/admin/team` to bind their email to an editor or viewer role, change roles or disable access. A Supabase login alone has no editorial permissions. Only the owner can manage roles. Viewers have access to counts and their own account.
+5. RLS checks the current session and role on each protected operation. Anonymous visitors can read published content and record a view via a constrained function. Avoid sharing the production variables with preview builds that need isolated data.
 
 <a id="tests"></a>
 ## Testing
@@ -126,13 +100,14 @@ npm run check
 npm run build
 ```
 
-With the local PostgreSQL development server running on port 3127, open a second terminal and run the smoke test.
+With the configured Next.js server running on port 3127, open a second terminal and run the smoke test.
 
 ```sh
 node scripts/smoke.mjs
+node --env-file=.env.local scripts/security-smoke.mjs
 ```
 
-The smoke test checks navigation, search, authentication, session revocation, draft privacy, product publishing, and repeat view counts. It temporarily publishes test articles and products in local PostgreSQL and removes them afterward.
+These read-only checks cover reader pages, anonymous redirects, HTTP access controls and public Supabase table visibility.
 
 ## Content and credits
 

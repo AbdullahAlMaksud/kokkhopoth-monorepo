@@ -1,4 +1,5 @@
-import { authorized, configured } from "@/lib/auth";
+import { canVisit, defaultPage } from "@/lib/roles";
+import { currentMember, configured } from "@/lib/auth";
 import { LoginForm } from "@/components/admin/login-form";
 import { destination } from "@/lib/admin-destination";
 import { redirect } from "next/navigation";
@@ -9,7 +10,9 @@ export default async function Admin({
   searchParams: Promise<{ next?: string }>;
 }) {
   const next = destination((await searchParams).next);
-  if (await authorized()) redirect(next);
+  const member = await currentMember();
+  if (member)
+    redirect(canVisit(member.role, next) ? next : defaultPage(member.role));
   return (
     <main className="auth">
       <LoginForm next={next} configured={configured} />

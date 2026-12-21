@@ -1,33 +1,32 @@
 import "server-only";
-import { betterAuth } from "better-auth";
-import { nextCookies } from "better-auth/next-js";
-import { headers } from "next/headers";
-import { database } from "./postgres.mjs";
-import { authOptions } from "./auth-options.mjs";
-import { hasStorage } from "./db";
-
-const editor = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-export const configured = !!(
-  hasStorage &&
-  editor &&
-  process.env.BETTER_AUTH_URL &&
-  (process.env.BETTER_AUTH_SECRET?.length ?? 0) >= 32
+import { cache } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { configured } from "./supabase/client";
+import { sessionClient } from "./supabase/server";
+import type { ActiveRole } from "./roles";
+export { configured };
+export async function memberFor(db: SupabaseClient) {
+  const {
+    data: { user },
+    error,
+  } = await db.auth.getUser();
+  if (error || !user?.email || !user.email_confirmed_at) return null;
+  const { data } = await db
+    .from("team_members")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (!data || !["owner", "editor", "viewer"].includes(data.role)) return null;
+  return { id: user.id, email: user.email, role: data.role as ActiveRole };
+}
+export const currentMember = cache(async () =>
+  configured ? memberFor(await sessionClient()) : null,
 );
-function init() {
-  const db = database();
-  return betterAuth({ ...authOptions(db), plugins: [nextCookies()] });
-}
-let instance: ReturnType<typeof init> | undefined;
-export function getAuth() {
-  if (!configured) throw new Error("Better Auth is not configured");
-  return (instance ??= init());
-}
 export async function authorized() {
-  const requestHeaders = await headers();
-  if (!configured) return false;
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
-  return !!session && session.user.email.toLowerCase() === editor;
+  const member = await currentMember();
+  return !!member && member.role !== "viewer";
 }
 export async function clearSession() {
-  if (configured) await getAuth().api.signOut({ headers: await headers() });
+  if (configured)
+    await (await sessionClient()).auth.signOut({ scope: "local" });
 }

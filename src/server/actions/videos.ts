@@ -2,7 +2,8 @@
 import { checkAccess } from "@/server/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { query } from "@/lib/db";
+import { sessionClient } from "@/lib/supabase/server";
+import { unwrap } from "@/lib/supabase/client";
 import { embedUrl } from "@/lib/video.mjs";
 export async function saveVideo(form: FormData) {
   await checkAccess("/admin/videos");
@@ -17,9 +18,16 @@ export async function saveVideo(form: FormData) {
   }
   if (!title || title.length > 180 || !id || !/^[\w-]{11}$/.test(id))
     redirect("/admin/videos?invalid=1");
-  await query(
-    "INSERT INTO channel_videos (youtube_id,title,published) VALUES ($1,$2,$3) ON CONFLICT (youtube_id) DO UPDATE SET title=excluded.title, published=excluded.published, updated=now()",
-    [id, title, form.get("state") === "publish"],
+  const db = await sessionClient();
+  unwrap(
+    await db
+      .from("channel_videos")
+      .upsert({
+        youtube_id: id,
+        title,
+        published: form.get("state") === "publish",
+        updated: new Date().toISOString(),
+      }),
   );
   for (const path of ["/", "/videos", "/admin/videos", "/admin/views"])
     revalidatePath(path);

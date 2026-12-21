@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Brand } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,6 @@ export function LoginForm({
             body: JSON.stringify({
               email: String(inputs.get("email")).trim().toLowerCase(),
               password: inputs.get("password"),
-              rememberMe: false,
             }),
           });
           if (res.ok) {
@@ -39,9 +39,11 @@ export function LoginForm({
           setError(
             res.status === 429
               ? "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
-              : res.status >= 500
-                ? "লগইন সেবা আপাতত পাওয়া যাচ্ছে না।"
-                : "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
+              : res.status === 403
+                ? "এই অ্যাকাউন্টে প্রবেশের অনুমতি নেই।"
+                : res.status >= 500
+                  ? "লগইন সেবা আপাতত পাওয়া যাচ্ছে না।"
+                  : "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
           );
         } catch {
           setError("সংযোগ যাচাই করে আবার চেষ্টা করুন।");
@@ -76,9 +78,15 @@ export function LoginForm({
           <Button disabled={pending}>
             {pending ? "যাচাই হচ্ছে…" : "প্রবেশ করুন"}
           </Button>
+          <Link
+            className="text-center text-sm underline underline-offset-4"
+            href="/admin/forgot-password"
+          >
+            পাসওয়ার্ড ভুলে গেছেন?
+          </Link>
         </>
       ) : (
-        <p>সম্পাদকের লগইন কনফিগার করা হয়নি।</p>
+        <p>অ্যাডমিন লগইন আপাতত বন্ধ আছে।</p>
       )}
     </form>
   );

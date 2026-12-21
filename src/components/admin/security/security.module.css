@@ -1,0 +1,82 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.card,
+.member {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.card {
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #dae2ef;
+  background: #f9fbff;
+  color: #13233b;
+  overflow-wrap: anywhere;
+}
+.card h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.card h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.card h3 svg {
+  color: #345888;
+  width: 21px;
+}
+.card p,
+.recovery small {
+  color: #485971;
+  line-height: 1.65;
+}
+.card [role="alert"] {
+  color: #aa2137;
+}
+.card input,
+.card select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  background: white;
+  border: 1px solid #c1ccdc;
+  border-radius: 9px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  height: 44px;
+  font-size: 16px;
+}
+.card small {
+  display: block;
+  margin-top: 4px;
+}
+.card summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.card details {
+  border-top: 1px solid #dce3ed;
+}
+.recovery {
+  margin-block: 24px;
+}
+.card button,
+.recovery button {
+  max-width: 100%;
+  white-space: normal;
+  cursor: pointer;
+}
+.card button:not([data-slot]),
+.recovery button:not([data-slot]) {
+  color: #264c80;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
