@@ -61,11 +61,11 @@ export function StudioPlayer({
     },
     [],
   );
+  useEffect(() => setDownload(undefined), [scenes, format, theme]);
   useEffect(() => {
     let disposed = false;
     setReady(false);
     setError("");
-    setDownload(undefined);
     setPlaying(false);
     draw.current = null;
     const start = cue.time < duration ? cue.time : 0;
@@ -158,6 +158,7 @@ export function StudioPlayer({
 
   async function exportVideo() {
     if (!canvas.current || !draw.current || !valid) return;
+    seek(0);
     setMethod("এনকোডার প্রস্তুত হচ্ছে…");
     setError("");
     setPlaying(false);

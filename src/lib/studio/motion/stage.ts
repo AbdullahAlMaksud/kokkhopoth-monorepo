@@ -27,6 +27,7 @@ function lens(target: T.WebGLRenderTarget) {
       depth: { value: target.depthTexture },
       focus: { value: 0 },
       amount: { value: 1 },
+      portrait: { value: true },
     },
     vertexShader:
       "varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
@@ -34,6 +35,7 @@ function lens(target: T.WebGLRenderTarget) {
       varying vec2 v;
       uniform sampler2D image, depth;
       uniform float focus,amount;
+      uniform bool portrait;
       void main(){
         float z=texture2D(depth,v).r;
         float d=30./(30.-29.*z);
@@ -49,6 +51,10 @@ function lens(target: T.WebGLRenderTarget) {
         }
         gl_FragColor=c;
         #include <colorspace_fragment>
+        // Only feather edges inside the video frame, keeping outer crops sharp.
+        float vertical = min(v.y,1.-v.y);
+        float edge = portrait ? vertical : min(vertical,v.x);
+        gl_FragColor *= smoothstep(.0,.135,edge);
       }`,
   });
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), material);
@@ -97,7 +103,13 @@ export async function createStage() {
     }
     cache.clear();
   };
-  function draw(shot: Shot, theme: Theme, time: number, p: number) {
+  function draw(
+    shot: Shot,
+    theme: Theme,
+    time: number,
+    p: number,
+    portrait: boolean,
+  ) {
     if (context!.isContextLost()) throw Error("WebGL context lost");
     if (lastTheme !== theme) {
       clear();
@@ -137,6 +149,7 @@ export async function createStage() {
     blur.material.uniforms.focus.value =
       -focus.clone().applyMatrix4(camera.matrixWorldInverse).z - radius;
     blur.material.uniforms.amount.value = pose.wide ? 0 : 1;
+    blur.material.uniforms.portrait.value = portrait;
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);

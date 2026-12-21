@@ -81,7 +81,7 @@ export function compose(
   canvas.height = h;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const tall = h > w,
-    x = tall ? 360 : 943,
+    x = tall ? 360 : 945,
     y = tall ? 390 : 356;
   const [, , ink, accent] = palette[theme];
   const width = tall ? 606 : 545;
@@ -105,8 +105,8 @@ export function compose(
     const exit =
       index === cuts.length - 1 ? 1 : ease((shot.seconds - t) / 0.28);
     ctx.globalAlpha = (0.35 + 0.65 * reveal) * (0.42 + 0.58 * exit);
-    const image = stage.draw(shot, theme, time, progress);
-    const side = tall ? 712 : 666;
+    const image = stage.draw(shot, theme, time, progress, tall);
+    const side = tall ? 720 : 670;
     ctx.drawImage(image, x - side / 2, y - side / 2, side, side);
     ctx.restore();
 

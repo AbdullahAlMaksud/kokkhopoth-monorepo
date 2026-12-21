@@ -154,7 +154,7 @@ export function shotsFor(scenes: Scene[], ids?: string[]): Shot[] {
       model,
       move: repeat ? cycle[i % cycle.length] : move,
       focus: close ? "detail" : focus,
-      zoom: 100,
+      zoom: close || focus === "detail" ? 130 : 100,
       emphasis:
         text
           .split(/\s+/)
