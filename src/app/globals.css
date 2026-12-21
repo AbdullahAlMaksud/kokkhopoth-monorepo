@@ -28,37 +28,10 @@
 }
 html {
   scroll-padding-top: 18px;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
 }
-* {
-  scrollbar-color: #bc435a #e8edf4;
-  scrollbar-width: thin;
-}
-@supports selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-color: auto;
-    scrollbar-width: auto;
-  }
-  ::-webkit-scrollbar {
-    width: 11px;
-    height: 11px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0c1627;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #eb7886;
-    border: 3px solid #0c1627;
-    border-radius: 12px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #ffd19d;
-  }
-}
-@media (forced-colors: active) {
-  * {
-    scrollbar-color: auto;
-  }
+html::-webkit-scrollbar {
+  display: none;
 }
 body {
   background: #f6f8fc;
