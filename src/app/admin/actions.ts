@@ -33,7 +33,10 @@ export async function pin(day: string, id: string) {
   revalidatePath("/admin/posts");
 }
 const draft = z.object({
-  id: z.uuid().optional(),
+  id: z
+    .string()
+    .regex(/^[a-z0-9-]{1,64}$/)
+    .optional(),
   title: z.string().trim().min(1).max(180),
   category: z.enum(["মহাকাশ", "পৃথিবী", "প্রযুক্তি", "বিজ্ঞান"]),
   image: z.enum([

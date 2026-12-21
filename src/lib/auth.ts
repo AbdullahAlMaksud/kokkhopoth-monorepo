@@ -2,7 +2,8 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
-import { authDatabase, authOptions } from "./auth-options.mjs";
+import { database } from "./postgres.mjs";
+import { authOptions } from "./auth-options.mjs";
 import { hasStorage } from "./db";
 
 const editor = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -13,7 +14,7 @@ export const configured = !!(
   (process.env.BETTER_AUTH_SECRET?.length ?? 0) >= 32
 );
 function init() {
-  const db = authDatabase(!process.env.DATABASE_URL);
+  const db = database();
   return betterAuth({ ...authOptions(db), plugins: [nextCookies()] });
 }
 let instance: ReturnType<typeof init> | undefined;

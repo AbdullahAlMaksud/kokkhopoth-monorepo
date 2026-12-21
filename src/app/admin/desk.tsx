@@ -80,11 +80,9 @@ export function Posts({
             </h2>
           </div>
           <div className="flex gap-2 flex-wrap">
-            {s.id.includes("-") && s.id.length === 36 && (
-              <Button asChild variant="outline">
-                <Link href={"/admin/posts/" + s.id + "/edit"}>সম্পাদনা</Link>
-              </Button>
-            )}
+            <Button asChild variant="outline">
+              <Link href={"/admin/posts/" + s.id + "/edit"}>সম্পাদনা</Link>
+            </Button>
             {published && (
               <Button
                 disabled={!day || pending || calendar[day] === s.id}

@@ -1,20 +1,20 @@
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
-import { authDatabase, authOptions } from "../src/lib/auth-options.mjs";
-import { schema } from "../src/lib/schema.mjs";
+import { database, isLoopback } from "../src/lib/postgres.mjs";
+import { authOptions } from "../src/lib/auth-options.mjs";
+
 import { z } from "zod";
 try {
   process.loadEnvFile(".env.local");
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-const local = process.argv.includes("--local");
-if (!local && !process.env.DATABASE_URL)
-  throw new Error(
-    "Provide DATABASE_URL for Postgres or explicitly pass --local",
-  );
-if (!local && !process.env.BETTER_AUTH_URL?.startsWith("https://"))
-  throw new Error("Set BETTER_AUTH_URL to your production HTTPS origin");
+const origin = new URL(process.env.BETTER_AUTH_URL || "");
+const local = isLoopback(new URL(process.env.DATABASE_URL || "").hostname);
+if (!local && (origin.protocol !== "https:" || isLoopback(origin.hostname)))
+  throw new Error("Remote editor setup needs the deployment HTTPS origin");
+if (process.argv.includes("--local") && !local)
+  throw new Error("Expected a local database");
 const email = z.email().parse(process.env.ADMIN_EMAIL?.trim().toLowerCase());
 const password = process.env.ADMIN_PASSWORD;
 if (!password || password.length < 16 || password.length > 128)
@@ -23,9 +23,8 @@ if ((process.env.BETTER_AUTH_SECRET || "").length < 32)
   throw new Error(
     "Set an independent BETTER_AUTH_SECRET of at least 32 characters",
   );
-const db = authDatabase(local);
+const db = database();
 try {
-  if (local) for (const statement of schema) db.exec(statement);
   const options = authOptions(db);
   const migrations = await getMigrations(options);
   await migrations.runMigrations();
@@ -49,6 +48,5 @@ try {
     console.log("Editor created.");
   }
 } finally {
-  if (local) db.close();
-  else await db.end();
+  await db.end();
 }

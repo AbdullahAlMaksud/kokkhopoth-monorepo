@@ -1,22 +1,4 @@
-import { Pool } from "pg";
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-
-export function authDatabase(local = false) {
-  if (local) {
-    mkdirSync(".local", { recursive: true });
-    return new DatabaseSync(".local/kokkhopoth.db");
-  }
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-  return new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 3,
-    idleTimeoutMillis: 10000,
-    allowExitOnIdle: true,
-  });
-}
-
-/** @param {Pool | DatabaseSync} database
+/** @param {import("pg").Pool} database
  * @returns {import("better-auth").BetterAuthOptions} */
 export function authOptions(database) {
   return {

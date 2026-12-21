@@ -1,4 +1,7 @@
 export const schema = [
+  "CREATE TABLE IF NOT EXISTS channel_videos (youtube_id TEXT PRIMARY KEY CHECK (youtube_id ~ '^[A-Za-z0-9_-]{11}$'), title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 180), published BOOLEAN NOT NULL DEFAULT false, updated TIMESTAMPTZ NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS channel_videos_published ON channel_videos (updated DESC) WHERE published",
+
   "CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, description TEXT NOT NULL, image TEXT NOT NULL, price INTEGER NOT NULL CHECK(price >= 0), published INTEGER NOT NULL, updated TEXT NOT NULL)",
   "CREATE INDEX IF NOT EXISTS products_published_time ON products (published,updated DESC)",
   "CREATE TABLE IF NOT EXISTS page_views (target TEXT PRIMARY KEY, total INTEGER NOT NULL)",
