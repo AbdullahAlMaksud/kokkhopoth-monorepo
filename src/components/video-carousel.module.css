@@ -82,7 +82,7 @@
   gap: 9px;
 }
 .controls a {
-  margin-right: 18px;
+  margin-right: 6px;
   gap: 7px;
 }
 .controls button:hover {
@@ -176,11 +176,12 @@
   }
   .controls a {
     font-size: 14px;
-    margin-right: 4px;
+    margin-right: 0;
+    padding-inline: 4px;
     gap: 3px;
   }
   .controls a svg {
-    display: none;
+    width: 15px;
   }
   .strip {
     margin-left: -14px;
@@ -197,6 +198,10 @@
   }
 }
 @media (max-width: 380px) {
+  .head {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
   .head h2 {
     font-size: 22px;
   }

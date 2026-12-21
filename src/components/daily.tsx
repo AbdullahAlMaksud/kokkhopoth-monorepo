@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Cpu, Globe2, Grid2X2, Orbit, Pin } from "lucide-react";
+import { ArrowUpRight, Cpu, Globe2, Grid2X2, Orbit, Pin } from "lucide-react";
+import { BrowseButton } from "@/components/browse-button";
 import Link from "next/link";
 import { useReading, path, image } from "./use-reading";
 import { ArticleGrid } from "./magazine";
@@ -87,7 +88,12 @@ export function Daily({
                   target="_blank"
                   rel="noopener"
                 >
-                  সূত্র · {current.source} ↗
+                  সূত্র · {current.source}{" "}
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                    className="inline"
+                  />
                 </a>
               </div>
             </article>
@@ -117,16 +123,16 @@ export function Daily({
               .slice(0, 6)}
           />
           <div className="browse">
-            <Link
-              className="more"
+            <BrowseButton
               href={
                 category === "সব"
                   ? "/blog"
                   : "/blog?category=" + encodeURIComponent(category)
               }
+              prominent
             >
-              সব লেখা দেখুন →
-            </Link>
+              সব লেখা দেখুন
+            </BrowseButton>
           </div>
         </section>
         <StudioPromo />

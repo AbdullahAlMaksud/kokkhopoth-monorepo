@@ -1,9 +1,9 @@
 "use client";
 import { ArticleBody } from "./article-body";
 import { useReading, path, image } from "./use-reading";
-import { Button } from "./ui/button";
 import { ViewCount } from "./view-count";
 import { Player } from "./video";
+import { BrowseButton } from "@/components/browse-button";
 import Link from "next/link";
 import type { Story } from "@/lib/content";
 export function ArticleGrid({
@@ -24,9 +24,9 @@ export function ArticleGrid({
             ? "এখনও কোনো লেখা সংরক্ষণ করেননি।"
             : "কোনো লেখা পাওয়া যায়নি।"}
         </p>
-        <Link className="more" href="/blog">
-          সব লেখা দেখুন →
-        </Link>
+        <BrowseButton href="/blog" prominent>
+          সব লেখা দেখুন
+        </BrowseButton>
         {notice}
       </div>
     );
@@ -66,9 +66,9 @@ export function Reader({ story: s }: { story: Story }) {
         <a className="citation" target="_blank" rel="noopener" href={s.url}>
           মূল সূত্র · {s.source}
         </a>
-        <Button asChild className="read">
-          <Link href="/blog">আরও লেখা পড়ুন</Link>
-        </Button>
+        <BrowseButton href="/blog" prominent>
+          আরও লেখা পড়ুন
+        </BrowseButton>
       </main>
       {notice}
     </>

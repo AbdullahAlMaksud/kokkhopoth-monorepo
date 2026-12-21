@@ -1,5 +1,5 @@
 import { cache } from "react";
-import Link from "next/link";
+import { BrowseButton } from "@/components/browse-button";
 import { notFound } from "next/navigation";
 import { product } from "@/lib/products";
 import { priceLabel } from "@/lib/catalog";
@@ -17,9 +17,9 @@ export default async function ProductPage({ params }: Props) {
     <main className="block product-detail">
       <img src={item.image} alt={item.name} referrerPolicy="no-referrer" />
       <article>
-        <Link className="more" href="/products">
-          ← সব পণ্য
-        </Link>
+        <BrowseButton href="/products" back>
+          সব পণ্য
+        </BrowseButton>
         <p>{item.type}</p>
         <h1>{item.name}</h1>
         <ViewCount target={"products/" + item.id} />

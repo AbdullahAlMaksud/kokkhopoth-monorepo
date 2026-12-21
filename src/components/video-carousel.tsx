@@ -1,6 +1,7 @@
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { Button } from "./ui/button";
 import { VideoThumbnail } from "./video-thumbnail";
 import Link from "next/link";
 import { youtube } from "@/lib/channel.mjs";
@@ -38,15 +39,32 @@ export function VideoCarousel({ clips }: { clips: Clip[] }) {
             </h2>
           </div>
           <div className={styles.controls}>
-            <Link href="/videos">
-              সব ভিডিও <ArrowUpRight size={18} />
-            </Link>
-            <button aria-label="আগের ভিডিও" onClick={() => api?.scrollPrev()}>
-              <ArrowLeft size={20} />
-            </button>
-            <button aria-label="পরের ভিডিও" onClick={() => api?.scrollNext()}>
-              <ArrowRight size={20} />
-            </button>
+            <Button
+              asChild
+              variant="ghost"
+              className="rounded-full text-base hover:bg-white/10 hover:text-white"
+            >
+              <Link href="/videos">
+                সব ভিডিও{" "}
+                <ArrowRight className="size-[18px]" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="আগের ভিডিও"
+              onClick={() => api?.scrollPrev()}
+            >
+              <ArrowLeft className="size-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="পরের ভিডিও"
+              onClick={() => api?.scrollNext()}
+            >
+              <ArrowRight className="size-5" />
+            </Button>
           </div>
         </div>
         <div

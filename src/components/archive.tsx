@@ -1,3 +1,4 @@
+import { BrowseButton } from "@/components/browse-button";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -78,17 +79,15 @@ export async function Archive({
       {total > 1 && (
         <div className="browse">
           {page > 1 && (
-            <Link className="more" href={url(page - 1)}>
-              ← আগের পাতা
-            </Link>
+            <BrowseButton href={url(page - 1)} back>
+              আগের পাতা
+            </BrowseButton>
           )}
           <span>
             {page.toLocaleString("bn")} / {total.toLocaleString("bn")}
           </span>
           {page < total && (
-            <Link className="more" href={url(page + 1)}>
-              পরের পাতা →
-            </Link>
+            <BrowseButton href={url(page + 1)}>পরের পাতা</BrowseButton>
           )}
         </div>
       )}

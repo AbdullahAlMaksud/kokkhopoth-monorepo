@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Download, Film, Sparkles } from "lucide-react";
+import { ArrowUpRight, Download, Film, Sparkles } from "lucide-react";
 import { clips, footage, type Clip } from "@/lib/studio/footage";
 import type { Theme, Format, Scenes } from "@/lib/studio/render";
 import { Button } from "@/components/ui/button";
@@ -151,7 +151,8 @@ export function AiEditor({ script, scenes, theme, format, director }: Props) {
               rel="noreferrer"
               href={footage[c].source}
             >
-              {footage[c].title} ↗
+              {footage[c].title}{" "}
+              <ArrowUpRight size={15} className="inline" aria-hidden="true" />
             </a>
           ))}
         </div>

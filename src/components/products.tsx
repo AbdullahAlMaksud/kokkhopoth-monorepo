@@ -1,3 +1,4 @@
+import { BrowseButton } from "@/components/browse-button";
 import Link from "next/link";
 import { catalog } from "@/lib/products";
 import { priceLabel, type Product } from "@/lib/catalog";
@@ -7,9 +8,7 @@ export function ProductGrid({ items }: { items: Product[] }) {
     return (
       <div className="empty">
         <p>এখনও কোনো পণ্য প্রকাশ করা হয়নি।</p>
-        <Link href="/blog" className="more">
-          বিজ্ঞান ও প্রযুক্তির লেখা পড়ুন →
-        </Link>
+        <BrowseButton href="/blog">বিজ্ঞান ও প্রযুক্তির লেখা পড়ুন</BrowseButton>
       </div>
     );
   return (
@@ -42,9 +41,7 @@ export async function FeaturedProducts() {
     <section className="block featured-products">
       <div className="section-head">
         <h2>বই ও বিজ্ঞান সরঞ্জাম</h2>
-        <Link className="more" href="/products">
-          সব পণ্য →
-        </Link>
+        <BrowseButton href="/products">সব পণ্য</BrowseButton>
       </div>
       <ProductGrid items={items} />
     </section>

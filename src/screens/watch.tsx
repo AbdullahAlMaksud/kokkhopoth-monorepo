@@ -1,6 +1,6 @@
 import { channelClips, channelClip } from "@/lib/channel-videos";
 import { ViewCount } from "@/components/view-count";
-import Link from "next/link";
+import { BrowseButton } from "@/components/browse-button";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { article, archive } from "@/lib/db";
@@ -30,17 +30,17 @@ export default async function WatchPage({ params }: Props) {
   return (
     <main className="block">
       <article className={clip.youtubeId ? "watch channel-watch" : "watch"}>
-        <Link className="more" href="/videos">
-          ← সব ভিডিও
-        </Link>
+        <BrowseButton href="/videos" back>
+          সব ভিডিও
+        </BrowseButton>
         <h1>{clip.title}</h1>
         <p>{clip.credit}</p>
         <ViewCount target={"videos/" + clip.id} />
         <Player url={clip.url} title={clip.title} />
         {clip.articleId && (
-          <Link className="more" href={"/blog/" + clip.articleId}>
-            সংশ্লিষ্ট লেখা পড়ুন →
-          </Link>
+          <BrowseButton href={"/blog/" + clip.articleId}>
+            সংশ্লিষ্ট লেখা পড়ুন
+          </BrowseButton>
         )}
       </article>
       <section>
