@@ -47,6 +47,11 @@ export async function encode(
       ":v=1:a=0";
     const filters = [
       concat,
+      {
+        orbit: "null",
+        dawn: "colorbalance=rs=0.12:bs=-0.08:rm=0.07",
+        pulse: "hue=s=0.4,colorbalance=gs=0.09:gm=0.12",
+      }[theme],
       "scale=" + (portrait ? 668 : 504) + ":-2",
       "pad=" +
         width +

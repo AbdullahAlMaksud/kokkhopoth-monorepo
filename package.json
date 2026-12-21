@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "model:install": "node scripts/install-local-model.mjs",
+    "model:local": "node scripts/local-model.mjs",
     "model:prepare": "node scripts/prepare-model.mjs",
     "predev": "npm run model:prepare",
     "prebuild": "npm run model:prepare",

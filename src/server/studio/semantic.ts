@@ -62,7 +62,27 @@ export async function extractDraft(idea: string) {
       (a) => a.title + " " + a.paragraphs.map((p) => p.slice(0, 110)).join(" "),
     ),
   );
-  const best = articles[matches[0].i];
+  // Exact topic words help distinguish near neighbours such as sunrise and the solar cycle.
+  const words = Array.from(
+    new Set(
+      idea
+        .normalize()
+        .split(/[^\p{L}\p{M}\p{N}]+/u)
+        .filter((w) => w.length > 3),
+    ),
+  );
+  const ranked = matches
+    .map(({ i, score }) => {
+      const article = articles[i];
+      const text = [article.title, ...article.paragraphs].join(" ").normalize();
+      const overlap = words.filter((w) => text.includes(w)).length;
+      return {
+        article,
+        score: score + (0.07 * overlap) / Math.max(1, words.length),
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+  const best = ranked[0].article;
   const lines: string[] = [];
   for (const sentence of best.paragraphs.join(" ").split(/(?<=[।!?])\s+/)) {
     const candidate = [...lines, sentence].join("\n");

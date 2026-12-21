@@ -13,9 +13,9 @@ type Props = {
   scenes: Scenes;
   theme: Theme;
   format: Format;
-  gemini: boolean;
+  director: "Qwen" | "Gemini" | null;
 };
-export function AiEditor({ script, scenes, theme, format, gemini }: Props) {
+export function AiEditor({ script, scenes, theme, format, director }: Props) {
   const [selected, setSelected] = useState<Clip[]>([]);
   const [film, setFilm] = useState("");
   const [task, setTask] = useState<AbortController>();
@@ -38,7 +38,7 @@ export function AiEditor({ script, scenes, theme, format, gemini }: Props) {
       tool === "render"
         ? "বাংলা ক্যাপশন বসিয়ে FFmpeg ভিডিও বানাচ্ছে…"
         : tool === "director"
-          ? "Gemini ফুটেজের তালিকা দেখে দৃশ্য সাজাচ্ছে…"
+          ? director + " ফুটেজের তালিকা দেখে দৃশ্য সাজাচ্ছে…"
           : "E5 প্রতিটি বাক্যের সঙ্গে ফুটেজ মেলাচ্ছে। প্রথমবার একটু সময় লাগতে পারে।",
     );
     try {
@@ -76,7 +76,7 @@ export function AiEditor({ script, scenes, theme, format, gemini }: Props) {
     }
   }
   return (
-    <div className={styles.box}>
+    <div className={styles.box} id="ai-edit">
       <h3>
         <Film size={20} /> ফুটেজ দিয়ে ভিডিও
       </h3>
@@ -100,13 +100,13 @@ export function AiEditor({ script, scenes, theme, format, gemini }: Props) {
         >
           নিজে বাছুন
         </Button>
-        {gemini && (
+        {director && (
           <Button
             disabled={!valid || !!task}
             variant="outline"
             onClick={() => run("director")}
           >
-            Gemini-কে স্ক্রিপ্ট দিয়ে সাজান
+            {director} দিয়ে দৃশ্য সাজান
           </Button>
         )}
       </div>

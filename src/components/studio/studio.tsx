@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { storyboard } from "@/lib/studio/storyboard.mjs";
 import { themes, formats, type Format, type Theme } from "@/lib/studio/render";
 import { bn } from "./format";
+import { LocalVideo } from "./local-video";
 import { AiEditor } from "./ai-editor";
 import { studioTool } from "./tools";
 import { StudioPlayer } from "./player";
@@ -21,16 +22,19 @@ const example = {
 
 export function Studio({
   enabled,
+  local = false,
   demo = false,
 }: {
   enabled: boolean;
   demo?: boolean;
+  local?: boolean;
 }) {
   const [idea, setIdea] = useState(demo ? example.idea : "");
   const [script, setScript] = useState(demo ? example.script : "");
   const [theme, setTheme] = useState<Theme>("orbit");
   const [format, setFormat] = useState<Format>("৯:১৬");
   const [writing, setWriting] = useState(false);
+  const [extracting, setExtracting] = useState(false);
   const [suggestion, setSuggestion] = useState("");
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
@@ -42,6 +46,7 @@ export function Studio({
   const [source, setSource] = useState<{ title: string; id: string }>();
   async function generate(local = false) {
     setWriting(true);
+    setExtracting(local);
     setError("");
     setSuggestion("");
     try {
@@ -64,7 +69,13 @@ export function Studio({
     <>
       <div className={styles.title}>
         <h2>ভিডিও স্টুডিও</h2>
-        {demo && <small>কক্ষপথ · ডেমো</small>}
+        {demo ? (
+          <small>কক্ষপথ · ডেমো</small>
+        ) : (
+          <a href="#ai-edit" className={styles.link}>
+            AI দিয়ে ফুটেজ সাজান ↓
+          </a>
+        )}
       </div>
       <div className={styles.grid}>
         <fieldset disabled={locked} className={styles.fields}>
@@ -90,6 +101,7 @@ export function Studio({
               value={idea}
               onChange={(e) => {
                 setIdea(e.target.value);
+                setSource(undefined);
                 setSuggestion("");
               }}
             />
@@ -97,7 +109,9 @@ export function Studio({
               <>
                 <Button disabled={!idea.trim()} onClick={() => generate(true)}>
                   <Sparkles />
-                  {writing ? "খসড়া খুঁজছি…" : "নিজের লেখা থেকে AI খসড়া"}
+                  {writing && extracting
+                    ? "খসড়া খুঁজছি…"
+                    : "নিজের লেখা থেকে AI খসড়া"}
                 </Button>
                 <small>
                   কক্ষপথের প্রকাশিত লেখা থেকে E5 প্রাসঙ্গিক অংশ বাছবে। সূত্র মিলিয়ে
@@ -119,9 +133,15 @@ export function Studio({
               <>
                 <Button disabled={!idea.trim()} onClick={() => generate()}>
                   <Sparkles />
-                  {writing ? "স্ক্রিপ্ট লিখছে…" : "AI দিয়ে স্ক্রিপ্ট লিখুন"}
+                  {writing && !extracting
+                    ? "স্ক্রিপ্ট লিখছে…"
+                    : "AI দিয়ে স্ক্রিপ্ট লিখুন"}
                 </Button>
-                <small>শুধু আইডিয়াটি Gemini-তে যাবে। ব্যক্তিগত তথ্য দেবেন না।</small>
+                <small>
+                  {local
+                    ? "লোকাল Qwen · খসড়ার ভাষা ও তথ্য যাচাই করুন।"
+                    : "শুধু আইডিয়াটি Gemini-তে যাবে। ব্যক্তিগত তথ্য দেবেন না।"}
+                </small>
               </>
             ) : (
               demo && (
@@ -214,6 +234,7 @@ export function Studio({
           setRecording={setRecording}
         />
       </div>
+      {!demo && local && <LocalVideo script={script} format={format} />}
       {!demo && (
         <AiEditor
           key={JSON.stringify([script, theme, format])}
@@ -221,7 +242,7 @@ export function Studio({
           scenes={scenes}
           theme={theme}
           format={format}
-          gemini={enabled}
+          director={enabled ? (local ? "Qwen" : "Gemini") : null}
         />
       )}
     </>
