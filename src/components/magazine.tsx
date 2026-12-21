@@ -5,19 +5,23 @@ import { useEffect, useState } from "react";
 import {
   BookOpen,
   Bookmark,
-  ChevronDown,
+  ArrowUpRight,
   Cpu,
   Globe2,
   Grid2X2,
   Orbit,
   Pin,
+  Play,
   Share2,
 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Header, Footer } from "./site-nav";
+import { Footer } from "./site-nav";
 import { VideoCarousel } from "./video-carousel";
 import { Player } from "./video";
-import { videoList } from "@/lib/videos";
+import { Cover } from "./cover";
+import styles from "./landing.module.css";
+import { facebook, youtube } from "@/lib/channel.mjs";
+import { videoList, type Clip } from "@/lib/videos";
 import type { Story } from "@/lib/content";
 import { dailyId, dhakaDate } from "@/lib/daily.mjs";
 const path = (s: Story) => "/blog/" + s.id;
@@ -170,11 +174,13 @@ export function ArticleGrid({
 }
 export function Daily({
   children,
+  channel,
   items,
   calendar,
   initial,
 }: {
   items: Story[];
+  channel: Clip[];
   calendar: Record<string, string>;
   initial: string;
   children?: React.ReactNode;
@@ -197,53 +203,44 @@ export function Daily({
     calendar,
     day,
   );
-  const current = items.find((s) => s.id === selected)!;
+  const current = items.find((s) => s.id === selected);
+  const clips = channel.length ? channel : videoList(items);
   return (
     <>
-      <main className="home">
+      <main className={styles.home}>
         <ViewCount target="home" hidden />
-        <section className="hero" id="today">
-          <img
-            className="earth"
-            src={image("orbit")}
-            alt=""
-            fetchPriority="high"
-          />
-          <Header />
-          <div className="hero-inner">
-            <article className="feature">
-              <div className="meta">
-                <strong>
-                  <Pin size={16} fill="currentColor" />
-                  আজকের নির্বাচিত খবর
-                </strong>
-                <time dateTime={day}>{formatDate.format(new Date(day))}</time>
+        <Cover clip={clips[0]} />
+        <VideoCarousel clips={clips.slice(0, 12)} />
+        <section id="blog" className={styles.writing}>
+          {current && (
+            <article className={styles.feature}>
+              <Link href={path(current)}>
+                <img src={image(current.image)} loading="lazy" alt="" />
+              </Link>
+              <div>
+                <div className={styles.meta}>
+                  <Pin fill="currentColor" size={16} />
+                  আজকের নির্বাচিত লেখা{" "}
+                  <time dateTime={day}>{formatDate.format(new Date(day))}</time>
+                </div>
+                <h2>
+                  <Link href={path(current)}>{current.title}</Link>
+                </h2>
+                <p>{current.paragraphs[0]}</p>
+                {actions(current)}
+                <a
+                  href={current.url}
+                  className={styles.source}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  সূত্র · {current.source} ↗
+                </a>
               </div>
-              <h1>{current.title}</h1>
-              {current.paragraphs.slice(0, 2).map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              {actions(current)}
-              <a
-                className="source"
-                href={current.url}
-                target="_blank"
-                rel="noopener"
-              >
-                সূত্র · {current.source}
-              </a>
             </article>
-          </div>
-          <a className="down" href="#videos">
-            ভিডিও ও লেখা
-            <ChevronDown size={19} />
-          </a>
-        </section>
-        <VideoCarousel clips={videoList(items).slice(0, 8)} />
-        {children}
-        <section id="blog" className="block">
+          )}
           <div className="section-head">
-            <h2>লেখা</h2>
+            <h2>সর্বশেষ লেখা</h2>
             <div className="filters">
               {["সব", ...new Set(items.map((s) => s.category))].map((name) => {
                 const Icon = icons[name] || Grid2X2;
@@ -279,6 +276,36 @@ export function Daily({
             </Link>
           </div>
         </section>
+        <section className={styles.ad} id="studio">
+          <div>
+            <div className={styles.kicker}>
+              <span />
+              কক্ষপথ স্টুডিও
+            </div>
+            <h2>এমন ভিডিও বানাতে চান?</h2>
+            <p>
+              আপনার গল্পটা আমাদের জানান। স্ক্রিপ্ট থেকে অ্যানিমেশন, আপনার জন্য ভিডিও
+              তৈরি করবে কক্ষপথ।
+            </p>
+            <div className={styles.ctas}>
+              <a href={facebook} target="_blank" rel="noopener">
+                ফেসবুকে যোগাযোগ করুন <ArrowUpRight size={18} />
+              </a>
+              <Link href="/studio-demo">
+                নিজে বানিয়ে দেখুন <Play size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+        {children}
+        <div className={styles.social}>
+          <a href={youtube} target="_blank" rel="noopener">
+            YouTube <ArrowUpRight size={16} />
+          </a>
+          <a href={facebook} target="_blank" rel="noopener">
+            Facebook <ArrowUpRight size={16} />
+          </a>
+        </div>
       </main>
       <Footer />
       {notice}

@@ -2,21 +2,21 @@
 
 Kokkhopoth is a Bengali science and technology magazine. Readers can explore a daily featured story, browse articles and videos, bookmark posts, and discover e-books and science instruments. A single editor manages the site through a private dashboard.
 
-Built with Next.js App Router, Node.js 24, TypeScript, Tailwind CSS, shadcn/ui, and Better Auth. The app uses SQLite for local development and Neon PostgreSQL in production.
+Built with Next.js App Router, Node.js 24, TypeScript, Tailwind CSS, shadcn/ui, and Better Auth. The site, editorial tools, authentication and view counters share PostgreSQL. Local development uses Docker Compose and production uses Neon.
 
 [Quick start](#local) · [Publishing](#editor) · [Products and views](#catalog) · [Deployment](#deploy) · [Testing](#tests) · [Architecture and costs (Bengali)](docs/blog-plan.bn.md)
 
 <a id="local"></a>
 ## Quick start
 
-Install Node.js 24, npm, and Git. From the repository root, install the dependencies and create a local environment file if one does not already exist.
+Install Node.js 24, npm, Git and Docker Compose. From the repository root, install the dependencies and create a local environment file if one does not already exist.
 
 ```sh
 npm ci
 test -f .env.local || cp .env.example .env.local
 ```
 
-Edit `.env.local` using [.env.example](.env.example) as a reference. Leave `DATABASE_URL` empty for local SQLite. Run `openssl rand -hex 32` twice to generate separate values for the initial password and the session secret.
+Edit `.env.local` using [.env.example](.env.example) as a reference. Run `openssl rand -hex 32` three times. Use independent values for the local PostgreSQL password, the editor password and the session secret. Replace `REPLACE_ME` in the local connection URL with the value of `POSTGRES_PASSWORD`.
 
 | Variable | Purpose |
 | --- | --- |
@@ -24,20 +24,22 @@ Edit `.env.local` using [.env.example](.env.example) as a reference. Leave `DATA
 | `ADMIN_PASSWORD` | Initial editor password, 16–128 characters. The setup script and local smoke test use it. |
 | `BETTER_AUTH_SECRET` | Random session secret of at least 32 characters. |
 | `BETTER_AUTH_URL` | Exact site origin. Use `http://127.0.0.1:3127` locally and the public HTTPS origin in production. |
-| `DATABASE_URL` | TLS connection string for Neon PostgreSQL. Required in production for publishing and view counts. |
+| `DATABASE_URL` | PostgreSQL connection URL. Use the Neon pooled TLS URL for production. |
 | `GEMINI_API_KEY` | Enables Gemini translation and video script drafting. |
 | `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.5-flash-lite`. |
 
 Create the local database and editor account, then start the development server.
 
 ```sh
+docker compose --env-file .env.local up -d --wait postgres
+npm run db:setup
 npm run admin:setup -- --local
 npm run dev -- --hostname 127.0.0.1 --port 3127
 ```
 
 Open the [homepage](http://127.0.0.1:3127/) or [editor sign-in page](http://127.0.0.1:3127/admin). Sign in with `ADMIN_EMAIL` and the password used during setup. Use the exact host in `BETTER_AUTH_URL` because browsers treat `localhost` and `127.0.0.1` as different origins.
 
-The setup command creates the application and Better Auth tables in `.local/kokkhopoth.db`. Better Auth stores a password hash in the database. Repeating setup or changing `ADMIN_PASSWORD` leaves an existing password unchanged. Public registration is disabled. Sessions last eight hours.
+The local database listens on loopback port 55432 with a persistent Docker volume. Setup seeds the initial stories, pins and channel uploads without replacing existing rows. Better Auth stores a password hash in the database. Repeating setup or changing `ADMIN_PASSWORD` leaves an existing password unchanged. Public registration is disabled. Sessions last eight hours.
 
 <a id="editor"></a>
 ## Publishing
@@ -49,6 +51,7 @@ The setup command creates the application and Better Auth tables in `.local/kokk
 | Browse videos or open a player | `/videos`, `/videos/[id]` |
 | Search titles and topics or open browser bookmarks | `/search`, `/saved` |
 | Sign in, manage articles, and schedule featured stories | `/admin`, `/admin/posts` |
+| Publish YouTube videos and Shorts independently of articles | `/admin/videos` |
 | Collect news | `/admin/inbox` |
 | Draft a Bengali script, preview animation and download a video | `/admin/studio` |
 | Write or edit an article | `/admin/posts/new`, `/admin/posts/[id]/edit` |
@@ -57,6 +60,10 @@ The setup command creates the application and Better Auth tables in `.local/kokk
 2. Open the source, verify the facts, and confirm that you have permission to reuse the material. Start a draft, write in Bengali, or paste an authorized excerpt into Gemini and review the translation.
 3. Add a cover, source attribution, and an optional YouTube or Facebook video link. Publishing the article adds its video to the video library.
 4. Open `/admin/posts` and select the date on which the article should appear on the homepage. The editorial calendar uses `Asia/Dhaka` time.
+
+### Channel videos
+
+Use `/admin/videos` to enter a title and a YouTube watch, Shorts or share URL. Save a draft or publish immediately. The homepage shows the latest twelve published uploads. Updating the title of an existing upload keeps its URL. The initial five uploads came from [Kokkhopoth on YouTube](https://www.youtube.com/@KokkhopathOfficial). Add new uploads through the editor. Video production inquiries link to [the Facebook page](https://www.facebook.com/KokkhopothOfficial/).
 
 ### Video studio
 
@@ -69,7 +76,7 @@ The public demo at `/studio-demo` uses an editable sample script and renders loc
 You can also run the worker from a trusted terminal. Choose the command for your database. Each run processes one batch and exits. The project has no scheduled collection job or public collection endpoint.
 
 ```sh
-npm run collect -- --local   # Local SQLite
+npm run collect -- --local   # Require a loopback PostgreSQL connection
 npm run collect              # PostgreSQL configured by DATABASE_URL
 ```
 
@@ -94,7 +101,7 @@ The browser keeps a random identifier in local storage. The server stores a page
 ## Deploy to Vercel with Neon PostgreSQL
 
 1. Create a Neon database. In a trusted terminal, set the production values for `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. Use separate credentials for development, preview, and production.
-2. Before the first deployment, create the content tables, run the Better Auth migrations, and provision the editor account. These commands leave local SQLite data in place and do not copy it to Neon.
+2. Before the first deployment, create the content tables, run the Better Auth migrations, and provision the editor account. These commands leave local PostgreSQL data in place and do not copy it to Neon.
 
    ```sh
    npm run db:setup
@@ -102,7 +109,7 @@ The browser keeps a random identifier in local storage. The server stores a page
    ```
 
 3. In Vercel, select the repository root, the Next.js preset, and Node.js 24. Set `DATABASE_URL`, `ADMIN_EMAIL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` as server-side environment variables. Add the Gemini settings if you use translation. Omit `ADMIN_PASSWORD` from the deployed app. Keep secrets out of variables prefixed with `NEXT_PUBLIC_`.
-4. After deployment, verify sign-in, draft privacy, homepage scheduling, view counts, and sign-out. Without a production database, the bundled sample articles remain readable, while publishing and view tracking are disabled.
+4. After deployment, verify sign-in, draft privacy, homepage scheduling, view counts, and sign-out. Vercel production builds require a PostgreSQL connection. Preview builds without storage display bundled examples with publishing disabled.
 
 Review [Vercel’s terms](https://vercel.com/legal/terms) before using the site commercially.
 
@@ -117,13 +124,13 @@ npm run check
 npm run build
 ```
 
-With the local SQLite development server running on port 3127, open a second terminal and run the smoke test.
+With the local PostgreSQL development server running on port 3127, open a second terminal and run the smoke test.
 
 ```sh
 node scripts/smoke.mjs
 ```
 
-The smoke test checks navigation, search, authentication, session revocation, draft privacy, product publishing, and repeat view counts. It temporarily publishes test articles and products in local SQLite and removes them afterward.
+The smoke test checks navigation, search, authentication, session revocation, draft privacy, product publishing, and repeat view counts. It temporarily publishes test articles and products in local PostgreSQL and removes them afterward.
 
 ## Content and credits
 

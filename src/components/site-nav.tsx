@@ -27,7 +27,7 @@ export function Header() {
       <nav aria-label="প্রধান মেনু">
         {(
           [
-            ["/", "আজকের খবর", Newspaper],
+            ["/", "প্রচ্ছদ", Newspaper],
             ["/videos", "ভিডিও", CirclePlay],
             ["/blog", "লেখা", BookOpen],
             ["/products", "পণ্য", ShoppingBag],

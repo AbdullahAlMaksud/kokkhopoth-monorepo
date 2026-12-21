@@ -79,42 +79,7 @@ button:focus-visible {
   outline: 3px solid #529eff;
   outline-offset: 4px;
 }
-.hero {
-  isolation: isolate;
-  background: #060e1b;
-  position: relative;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  min-height: max(720px, 100svh);
-  overflow: hidden;
-}
-.earth,
-.hero:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  object-fit: cover;
-  object-position: 64% center;
-}
-.hero:after {
-  content: "";
-  z-index: -1;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(3, 9, 22, 0.88),
-      rgba(4, 12, 25, 0.8) 34%,
-      rgba(3, 10, 22, 0.23) 63%,
-      rgba(4, 10, 22, 0.08) 77%,
-      rgba(0, 8, 23, 0.41)
-    ),
-    linear-gradient(0deg, #040b19a1, transparent 40%);
-}
 .mast,
-.hero-inner,
 footer,
 .block {
   width: min(89%, 1380px);
@@ -125,10 +90,7 @@ footer,
 .tools,
 nav,
 nav a,
-.meta,
-.meta strong,
 .actions,
-.down,
 .section-head,
 footer,
 .filters {
@@ -209,49 +171,10 @@ nav a[aria-current] svg {
   width: 19px;
   height: 19px;
 }
-.hero-inner {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 38px 0;
-}
-.feature {
-  max-width: min(55%, 680px);
-  text-shadow: 0 2px 15px #06102466;
-}
-.meta {
-  gap: 18px;
-  color: #d2d9e9;
-  font-size: 15px;
-  margin-bottom: 24px;
-}
-.meta strong {
-  gap: 8px;
-  color: #ffc480;
-  font-weight: 600;
-}
-.meta time {
-  border-left: 1px solid #ffffff50;
-  padding-left: 18px;
-  line-height: 1.1;
-}
-.feature h1,
 .reading h1 {
   font: 750 clamp(2.65rem, 4.3vw, 4.7rem)/1.27 var(--serif);
   text-wrap: balance;
   margin: 0 0 24px;
-}
-.feature p {
-  font-size: clamp(17px, 1.35vw, 21px);
-  line-height: 1.86;
-  color: #f0f3fa;
-  margin: 0 0 12px;
-  max-width: 625px;
-}
-.feature .actions {
-  margin: 29px 0 16px;
 }
 a.read {
   background: #ffbe7b;
@@ -269,52 +192,8 @@ a.read:hover {
   background: #ffd3a6;
   transform: translateY(-2px);
 }
-.source {
-  font-size: 13px;
-  color: #c4cfe2;
-}
-.source:hover,
 .citation:hover {
   text-decoration: underline;
-}
-.video-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.video-controls span {
-  color: #53647b;
-  margin-right: 8px;
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-}
-.video-controls button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border-color: #cdd6e4;
-}
-.video-controls button:hover {
-  background: #14233a;
-  color: white;
-}
-.video-controls button svg {
-  width: 21px;
-  height: 21px;
-}
-.video-window {
-  overflow: hidden;
-  border-radius: 18px;
-}
-.video-strip {
-  display: flex;
-  margin-left: -24px;
-  touch-action: pan-y pinch-zoom;
-}
-.video-slide {
-  min-width: 0;
-  flex: 0 0 50%;
-  padding-left: 24px;
 }
 .clip {
   isolation: isolate;
@@ -383,13 +262,6 @@ a.read:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.down {
-  align-self: center;
-  flex-direction: column;
-  padding: 8px 25px 20px;
-  font-size: 14px;
-  color: #ecf1ff;
-}
 .block {
   padding: 76px 0;
 }
@@ -419,10 +291,6 @@ footer {
 .reading img {
   width: 100%;
   border-radius: 18px;
-}
-#blog {
-  border-top: 1px solid #d7dfed;
-  padding-top: 56px;
 }
 .filters {
   gap: 8px;
@@ -552,19 +420,12 @@ footer .brand {
 }
 @media (max-width: 1050px) {
   .mast,
-  .hero-inner,
   .block,
   footer {
     width: 92%;
   }
   nav a {
     padding: 9px 12px;
-  }
-  .feature {
-    max-width: 65%;
-  }
-  .feature h1 {
-    font-size: 42px;
   }
   .articles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -590,21 +451,8 @@ footer .brand {
     justify-content: center;
     flex: 1;
   }
-  .feature {
-    max-width: 76%;
-  }
-  .hero-inner {
-    gap: 22px;
-  }
-  .hero:after {
-    background: linear-gradient(90deg, #030b1fe8 0%, #050e21ae 54%, #06102744);
-  }
 }
 @media (max-width: 680px) {
-  .hero {
-    min-height: 100svh;
-  }
-  .hero-inner,
   .mast,
   .block,
   footer {
@@ -639,58 +487,10 @@ footer .brand {
     width: 15px;
     height: 15px;
   }
-  .hero-inner {
-    display: flex;
-    padding: 38px 0 22px;
-  }
-  .feature {
-    max-width: none;
-  }
-  .feature h1 {
-    font-size: clamp(31px, 8.8vw, 42px);
-    margin-bottom: 17px;
-  }
-  .earth {
-    object-position: 70% center;
-    height: 100%;
-    opacity: 0.92;
-  }
-  .hero:after {
-    background:
-      linear-gradient(
-        #030a19a6 5%,
-        #050b1c85 24%,
-        #050d1edb 50%,
-        #050e1de6 86%
-      ),
-      linear-gradient(90deg, #04091699, transparent);
-  }
-  .meta {
-    font-size: 14px;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .meta time {
-    padding-left: 12px;
-  }
-  .feature p {
-    font-size: 16px;
-    line-height: 1.8;
-  }
-  .feature .actions {
-    margin: 21px 0 10px;
-  }
   a.read {
     font-size: 15px;
     padding: 0 18px;
     height: 45px;
-  }
-  .video-strip {
-    margin-left: -14px;
-  }
-  .video-slide {
-    flex-basis: 100%;
-    padding-left: 14px;
   }
   .caption {
     font-size: 20px;
@@ -704,20 +504,6 @@ footer .brand {
     width: 44px;
     height: 44px;
     top: 39%;
-  }
-  .video-controls {
-    gap: 7px;
-  }
-  .video-controls span {
-    font-size: 15px;
-    margin-right: 4px;
-  }
-  .video-controls button {
-    width: 42px;
-    height: 42px;
-  }
-  .down {
-    padding-bottom: 14px;
   }
   .block {
     padding: 46px 0;
@@ -753,17 +539,11 @@ footer .brand {
   nav svg {
     display: none;
   }
-  .feature .actions {
-    gap: 8px;
-  }
   .filters :is(button, a) {
     padding-inline: 8px;
   }
   .filters svg {
     display: none;
-  }
-  .meta {
-    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -922,9 +702,6 @@ footer .brand {
 .more:hover {
   text-decoration: underline;
 }
-.video-controls .more {
-  margin-right: 14px;
-}
 .browse,
 .lookup {
   display: flex;
@@ -951,6 +728,11 @@ footer .brand {
   max-width: 960px;
   margin: 0 auto 64px;
 }
+.channel-watch .player {
+  width: min(100%, 42svh, 460px);
+  aspect-ratio: 9/16;
+  margin-inline: auto;
+}
 .watch h1 {
   font-weight: 750;
   font-size: clamp(27px, 3vw, 44px);
@@ -973,19 +755,9 @@ footer .brand {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .video-controls .more {
-    font-size: 14px;
-    margin-right: 4px;
-  }
   .browse {
     font-size: 14px;
     gap: 10px;
-  }
-}
-@media (max-width: 390px) {
-  .video-controls span {
-    position: absolute;
-    clip-path: inset(50%);
   }
 }
 
