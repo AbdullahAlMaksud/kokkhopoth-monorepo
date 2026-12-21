@@ -86,6 +86,7 @@ for (const [path, marker] of [
   ["/admin/posts", "লেখা ও পিন"],
   ["/admin/inbox", "খবর সংগ্রহ করুন"],
   ["/admin/posts/new", "বাংলা লেখা"],
+  ["/admin/studio", "ভিডিও স্টুডিও"],
   ["/admin/products", "নতুন পণ্য"],
   ["/admin/products/new", "পণ্যের নাম"],
   ["/admin/views", "প্রকাশিত পেজের মোট ভিউ"],

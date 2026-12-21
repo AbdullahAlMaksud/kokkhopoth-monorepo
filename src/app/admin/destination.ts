@@ -2,7 +2,7 @@
 export function destination(value: unknown) {
   if (
     typeof value === "string" &&
-    /^\/admin\/(?:inbox|views|products(?:\/new|\/[a-f0-9-]{36}\/edit)?|posts(?:\/new(?:\?source=[^\s#]*)?|\/[a-f0-9-]{36}\/edit)?)$/.test(
+    /^\/admin\/(?:inbox|views|studio|products(?:\/new|\/[a-f0-9-]{36}\/edit)?|posts(?:\/new(?:\?source=[^\s#]*)?|\/[a-f0-9-]{36}\/edit)?)$/.test(
       value,
     )
   )
