@@ -12,10 +12,6 @@
   align-items: center;
   justify-content: center;
 }
-.reel {
-  margin-inline: auto;
-  width: var(--wrap);
-}
 .controls button,
 .slide span {
   border-radius: 50%;
@@ -39,7 +35,21 @@
   color: white;
   scroll-margin-top: -18px;
 }
+/* A short stretch of natural scroll holds the reel as the cover clears. */
+.cinema::after {
+  content: "";
+  display: block;
+  height: clamp(120px, 24svh, 260px);
+}
 .reel {
+  position: sticky;
+  top: 0;
+  width: var(--wrap);
+  margin-inline: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   transform: translateY(var(--reveal, 0px));
   padding: clamp(110px, 14vh, 160px) 0 90px;
 }
@@ -192,7 +202,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cinema::after {
+    display: none;
+  }
   .reel {
+    position: relative;
+    min-height: auto;
     transform: none;
   }
 }
