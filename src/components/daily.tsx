@@ -59,6 +59,9 @@ export function Daily({
   );
   const current = items.find((s) => s.id === selected);
   const clips = channel.length ? channel : videoList(items);
+  const latest = items
+    .filter((s) => category === "সব" || s.category === category)
+    .slice(0, 6);
   return (
     <>
       <main className={styles.home}>
@@ -117,23 +120,21 @@ export function Daily({
               })}
             </div>
           </div>
-          <ArticleGrid
-            items={items
-              .filter((s) => category === "সব" || s.category === category)
-              .slice(0, 6)}
-          />
-          <div className="browse">
-            <BrowseButton
-              href={
-                category === "সব"
-                  ? "/blog"
-                  : "/blog?category=" + encodeURIComponent(category)
-              }
-              prominent
-            >
-              সব লেখা দেখুন
-            </BrowseButton>
-          </div>
+          <ArticleGrid items={latest} />
+          {latest.length > 0 && (
+            <div className="browse">
+              <BrowseButton
+                href={
+                  category === "সব"
+                    ? "/blog"
+                    : "/blog?category=" + encodeURIComponent(category)
+                }
+                prominent
+              >
+                সব লেখা দেখুন
+              </BrowseButton>
+            </div>
+          )}
         </section>
         <StudioPromo />
         {children}
