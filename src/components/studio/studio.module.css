@@ -169,3 +169,22 @@
     min-height: 0;
   }
 }
+.sources {
+  padding: 12px;
+  margin-top: 10px;
+  background: #f3f6fa;
+  border-radius: 10px;
+  line-height: 1.65;
+}
+.sources summary {
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.sources details button {
+  display: block;
+  text-align: left;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

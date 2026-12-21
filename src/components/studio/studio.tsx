@@ -8,6 +8,7 @@ import { storyboard } from "@/lib/studio/storyboard.mjs";
 import { themes, formats, type Format, type Theme } from "@/lib/studio/render";
 import { bn } from "./format";
 import { LocalVideo } from "./local-video";
+import { DraftSources, type Draft } from "./draft-sources";
 import { AiEditor } from "./ai-editor";
 import { studioTool } from "./tools";
 import { StudioPlayer } from "./player";
@@ -43,18 +44,18 @@ export function Studio({
 
   const locked = recording || writing;
 
-  const [source, setSource] = useState<{ title: string; id: string }>();
+  const [sources, setSources] = useState<Draft[]>([]);
   async function generate(local = false) {
     setWriting(true);
     setExtracting(local);
     setError("");
     setSuggestion("");
     try {
-      setSource(undefined);
+      setSources([]);
       const result = local
         ? await (await studioTool("plan", { tool: "extract", idea })).json()
         : await writeScript(idea);
-      if (local) setSource({ title: result.title, id: result.id });
+      if (local) setSources([result, ...result.alternatives]);
       if (result.script) {
         if (script.trim()) setSuggestion(result.script);
         else setScript(result.script);
@@ -101,7 +102,7 @@ export function Studio({
               value={idea}
               onChange={(e) => {
                 setIdea(e.target.value);
-                setSource(undefined);
+                setSources([]);
                 setSuggestion("");
               }}
             />
@@ -117,15 +118,18 @@ export function Studio({
                   কক্ষপথের প্রকাশিত লেখা থেকে E5 প্রাসঙ্গিক অংশ বাছবে। সূত্র মিলিয়ে
                   নিন।
                 </small>
-                {source && (
-                  <a
-                    className={styles.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    href={"/blog/" + source.id}
-                  >
-                    {source.title} ↗
-                  </a>
+                {sources.length > 0 && (
+                  <DraftSources
+                    sources={sources}
+                    onChoose={(draft) => {
+                      setSources([
+                        draft,
+                        ...sources.filter((s) => s.id !== draft.id),
+                      ]);
+                      if (script.trim()) setSuggestion(draft.script);
+                      else setScript(draft.script);
+                    }}
+                  />
                 )}
               </>
             )}

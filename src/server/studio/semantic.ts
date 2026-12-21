@@ -82,7 +82,13 @@ export async function extractDraft(idea: string) {
       };
     })
     .sort((a, b) => b.score - a.score);
-  const best = ranked[0].article;
+  const [first, ...alternatives] = ranked
+    .slice(0, 3)
+    .map(({ article }) => excerpt(article));
+  return { ...first, alternatives };
+}
+
+function excerpt(best: { title: string; id: string; paragraphs: string[] }) {
   const lines: string[] = [];
   for (const sentence of best.paragraphs.join(" ").split(/(?<=[।!?])\s+/)) {
     const candidate = [...lines, sentence].join("\n");
@@ -91,7 +97,7 @@ export async function extractDraft(idea: string) {
   }
   return {
     title: best.title,
-    script: lines.join("\n"),
+    script: lines.join("\n") || best.title,
     id: best.id,
   };
 }

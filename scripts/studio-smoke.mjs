@@ -32,7 +32,12 @@ try {
     idea: "চাঁদের গায়ে আঘাতের চিহ্ন",
   });
   assert.equal(draft.status, 200);
-  assert((await draft.json()).script.length > 0);
+  const result = await draft.json();
+  assert(result.script.length > 0);
+  assert(result.alternatives.length <= 2);
+  assert(
+    result.alternatives.every((d) => d.script.length > 0 && d.id !== result.id),
+  );
   const plan = await post("studio/plan", { tool: "select", script });
   assert.equal(plan.status, 200);
   const { clips } = await plan.json();
