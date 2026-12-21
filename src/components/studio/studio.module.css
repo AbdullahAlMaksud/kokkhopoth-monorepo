@@ -188,3 +188,22 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (min-width: 851px) {
+  .player {
+    position: sticky;
+    top: 18px;
+    min-width: 0;
+  }
+  .stage canvas {
+    max-height: min(55vh, 510px);
+  }
+}
+@media (max-width: 850px) {
+  .player {
+    grid-row: 1;
+    min-width: 0;
+  }
+}
+.stage canvas {
+  border-radius: 6px;
+}

@@ -30,7 +30,17 @@ const filtered = await checkPage(
   'href="/blog/seafloor"',
 );
 assert(!filtered.includes('href="/blog/moon"'));
-await checkPage("/studio-demo", "ভিডিও তৈরি করুন");
+const demo = await checkPage("/studio-demo", "ভিডিও তৈরি করুন");
+for (const label of [
+  "৩ডি দৃশ্য",
+  "ব্লুপ্রিন্ট",
+  "ক্যামেরার চলন",
+  "ফোকাস",
+  "শব্দে জোর দিন",
+]) {
+  assert(demo.includes(label), label);
+}
+assert(!demo.includes("E5 দিয়ে সাজান"));
 await checkPage("/saved", "সংরক্ষিত লেখা");
 await checkPage("/search?q=সমুদ্রতলের", 'href="/blog/seafloor"');
 await checkPage("/search?q=missing-987xyz", "কোনো লেখা পাওয়া যায়নি");

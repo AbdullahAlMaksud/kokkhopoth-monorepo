@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { ArrowDown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { storyboard } from "@/lib/studio/storyboard.mjs";
-import { themes, formats, type Format, type Theme } from "@/lib/studio/render";
+import { Direction, useDirection } from "./direction";
+import { VisualSettings } from "./visual-settings";
+import { type Format, type Theme } from "@/lib/studio/render";
 import { bn } from "./format";
 import { LocalVideo } from "./local-video";
 import { DraftSources, type Draft } from "./draft-sources";
@@ -40,9 +42,12 @@ export function Studio({
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const scenes = useMemo(() => storyboard(script), [script]);
-  const duration = scenes.reduce((n, s) => n + s.seconds, 0);
+  const direction = useDirection(scenes);
+  const director = enabled ? (local ? "Qwen" : "Gemini") : null;
+  const timeline = direction.motion ? direction.cuts : scenes;
+  const duration = timeline.reduce((n, s) => n + s.seconds, 0);
 
-  const locked = recording || writing;
+  const locked = recording || writing || direction.planning;
 
   const [sources, setSources] = useState<Draft[]>([]);
   async function generate(local = false) {
@@ -69,12 +74,12 @@ export function Studio({
   return (
     <>
       <div className={styles.title}>
-        <h2>ভিডিও স্টুডিও</h2>
+        <h2>৩ডি ভিডিও স্টুডিও</h2>
         {demo ? (
           <small>কক্ষপথ · ডেমো</small>
         ) : (
           <a href="#ai-edit" className={styles.link}>
-            AI দিয়ে ফুটেজ সাজান ↓
+            ফুটেজ দিয়ে ভিডিও <ArrowDown className="inline size-4" />
           </a>
         )}
       </div>
@@ -150,7 +155,8 @@ export function Studio({
             ) : (
               demo && (
                 <small>
-                  এই ডেমোতে AI বন্ধ। নমুনা বদলে নিজের স্ক্রিপ্ট লিখে দেখুন।
+                  নিজের স্ক্রিপ্ট লিখুন। ডেমোতে মডেল ও ক্যামেরা নিজে বেছে নিতে
+                  পারবেন।
                 </small>
               )
             )}
@@ -198,42 +204,33 @@ export function Studio({
               </small>
             )}
           </div>
-          <fieldset>
-            <legend>ভিজ্যুয়াল স্টাইল</legend>
-            <div className={styles.choices}>
-              {(Object.keys(themes) as Theme[]).map((key) => (
-                <button
-                  key={key}
-                  aria-pressed={theme === key}
-                  onClick={() => setTheme(key)}
-                >
-                  <span className={styles[key]} />
-                  {themes[key].name}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>ফরম্যাট</legend>
-            <div className={styles.choices}>
-              {(Object.keys(formats) as Format[]).map((key) => (
-                <button
-                  key={key}
-                  aria-pressed={format === key}
-                  onClick={() => setFormat(key)}
-                >
-                  {key} · {key === "৯:১৬" ? "রিলস" : "ল্যান্ডস্কেপ"}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <VisualSettings
+            motion={direction.motion}
+            toggle={direction.toggle}
+            theme={theme}
+            setTheme={setTheme}
+            format={format}
+            setFormat={setFormat}
+          />
+          <Direction
+            key={script}
+            direction={direction}
+            director={director}
+            demo={demo}
+            script={script}
+            theme={theme}
+            format={format}
+          />
         </fieldset>
         <StudioPlayer
-          scenes={scenes}
+          scenes={timeline}
+          cuts={direction.motion ? direction.cuts : undefined}
+          cue={direction.cue}
+          onScene={direction.select}
           duration={duration}
           format={format}
           theme={theme}
-          writing={writing}
+          writing={writing || direction.planning}
           recording={recording}
           setRecording={setRecording}
         />
@@ -246,7 +243,7 @@ export function Studio({
           scenes={scenes}
           theme={theme}
           format={format}
-          director={enabled ? (local ? "Qwen" : "Gemini") : null}
+          director={director}
         />
       )}
     </>

@@ -49,6 +49,12 @@ Save a draft or publish when ready. Reusing a video ID updates the existing entr
 
 ### Video studio
 
+The default browser studio renders 3D scenes using Three.js and WebGL 2. Each sentence becomes a shot. Select a scene to edit its model, camera movement, focus, zoom, highlighted word and duration. Cinematic, clay and blueprint styles work in vertical and horizontal formats. The plain 2D renderer remains available for devices without WebGL 2.
+
+Signed-in editors can match scenes to a library of camera and model presets using the bundled multilingual E5 model. Local Qwen or configured Gemini can call `list3DShots` and `compose3DScenes` to choose from those presets. The server validates the list length and IDs. Check the selections before export. Geometry is illustrative and the available models are fixed.
+
+Preview and export share a timeline. On supported browsers, Mediabunny encodes each frame at 30 fps using WebCodecs, preferring H.264 MP4 and then VP9 WebM. Other browsers can use live MediaRecorder capture when supported. Keep the tab visible for live capture. Exports are silent and remain in browser memory. Download before editing again or leaving the page. See [texture credits](media/README.md).
+
 See the [Bengali research report and operating guide](docs/ai-video-research.bn.md). The admin can retrieve a draft from published articles, edit scenes, match NASA footage with multilingual E5 and export captioned MP4 on the server. The browser recorder remains available separately. Download videos before leaving the page.
 
 On Linux x64, use `ONNXRUNTIME_NODE_INSTALL=skip npm ci` for CPU inference. The first dev start or build fetches and verifies the E5 model. For local tool calls, run `npm run model:install` once, then keep `npm run model:local` running alongside Next. Optional Wan generation requires a local ComfyUI instance with the models linked in the report. The production site does not contact local services.
