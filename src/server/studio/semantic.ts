@@ -1,4 +1,3 @@
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { clips, footage } from "@/lib/studio/footage";
 import { entries } from "@/lib/db";
@@ -6,10 +5,9 @@ import { storyboard } from "@/lib/studio/storyboard.mjs";
 
 async function load() {
   const { pipeline, env } = await import("@huggingface/transformers");
-  env.cacheDir = join(tmpdir(), "kokkhopoth-e5");
-  env.allowLocalModels = false;
-  return pipeline("feature-extraction", "Xenova/multilingual-e5-small", {
-    revision: "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  env.allowRemoteModels = false;
+  env.localModelPath = join(process.cwd(), ".models");
+  return pipeline("feature-extraction", "e5", {
     dtype: "q8",
     session_options: { intraOpNumThreads: 2, interOpNumThreads: 1 },
   });

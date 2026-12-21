@@ -40,9 +40,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
         t += seconds;
         const line = "Dialogue: 0," + start + "," + timestamp(t) + ",";
         return [
-          line + "Brand,,0,0,0,,কক্ষপথ  ·  " + (index + 1).toLocaleString("bn"),
+          line + "Brand,,0,0,0,,কক্ষপথ   " + (index + 1).toLocaleString("bn"),
           line + "Source,,0,0,0,," + plain(credit),
-          line + "Caption,,0,0,0,,{\\fad(160,140)}" + plain(text),
+          line +
+            "Caption,,0,0,0,,{\\fad(160,140)}" +
+            plain(text).replace(
+              /[A-Za-z0-9]+/g,
+              "{\\fnNoto Sans}$&{\\fnNoto Sans Bengali}",
+            ),
         ];
       }),
     ].join("\n") + "\n"

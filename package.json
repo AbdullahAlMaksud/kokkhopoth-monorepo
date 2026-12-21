@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "model:prepare": "node scripts/prepare-model.mjs",
+    "predev": "npm run model:prepare",
+    "prebuild": "npm run model:prepare",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

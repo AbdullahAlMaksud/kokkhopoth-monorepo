@@ -13,6 +13,13 @@ const config: NextConfig = {
       "./node_modules/@ffmpeg-installer/linux-x64/ffmpeg",
     ],
     "/api/studio/plan": [
+      "./.models/e5/**/*",
+      // Transformers resolves its native backend with createRequire at runtime.
+      "./node_modules/onnxruntime-node/package.json",
+      "./node_modules/onnxruntime-node/dist/*.js",
+      "./node_modules/onnxruntime-common/package.json",
+      "./node_modules/onnxruntime-common/dist/cjs/**/*.js",
+      "./node_modules/onnxruntime-common/dist/cjs/package.json",
       "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/{libonnxruntime.so.1,onnxruntime_binding.node}",
     ],
   },
