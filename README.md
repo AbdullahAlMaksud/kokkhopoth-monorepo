@@ -67,7 +67,9 @@ Use `/admin/videos` to enter a title and a YouTube watch, Shorts or share URL. S
 
 ### Video studio
 
-Enter an idea and request a Gemini draft, or write your own script. Review the facts before exporting. Each sentence or new line starts a scene. Long text wraps into additional scenes, up to 15 total. Pick a visual style and a portrait or landscape layout, then preview and record. Keep the tab in front until recording finishes. Download the silent MP4 or WebM before leaving the page. The app does not save drafts, upload files or publish videos automatically.
+See the [Bengali research report and operating guide](docs/ai-video-research.bn.md). The admin can retrieve a draft from published articles, edit scenes, match NASA footage with multilingual E5 and export captioned MP4 on the server. The browser recorder remains available separately. Download videos before leaving the page.
+
+On Linux x64, use `ONNXRUNTIME_NODE_INSTALL=skip npm ci` for CPU inference. The first dev start or build fetches and verifies the E5 model. For local tool calls, run `npm run model:install` once, then keep `npm run model:local` running alongside Next. Optional Wan generation requires a local ComfyUI instance with the models linked in the report. The production site does not contact local services.
 
 The public demo at `/studio-demo` uses an editable sample script and renders locally without a database or API key. AI generation requires an authenticated editor at `/admin/studio`. See the [Bengali studio plan](docs/blog-plan.bn.md#ভিডিও-স্টুডিওর-পরিকল্পনা).
 
