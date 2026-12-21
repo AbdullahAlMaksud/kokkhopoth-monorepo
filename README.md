@@ -62,7 +62,7 @@ The setup command creates the application and Better Auth tables in `.local/kokk
 
 Enter an idea and request a Gemini draft, or write your own script. Review the facts before exporting. Each sentence or new line starts a scene. Long text wraps into additional scenes, up to 15 total. Pick a visual style and a portrait or landscape layout, then preview and record. Keep the tab in front until recording finishes. Download the silent MP4 or WebM before leaving the page. The app does not save drafts, upload files or publish videos automatically.
 
-Vercel preview builds also expose a sample-only workspace at `/studio-demo`. It works without a database or API key and cannot invoke an authenticated generation request without an editor session. See the [Bengali studio plan](docs/blog-plan.bn.md#ভিডিও-স্টুডিওর-পরিকল্পনা).
+The public demo at `/studio-demo` uses an editable sample script and renders locally without a database or API key. AI generation requires an authenticated editor at `/admin/studio`. See the [Bengali studio plan](docs/blog-plan.bn.md#ভিডিও-স্টুডিওর-পরিকল্পনা).
 
 ### Manual collection
 

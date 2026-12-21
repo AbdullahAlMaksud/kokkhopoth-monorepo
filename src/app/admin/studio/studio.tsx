@@ -166,7 +166,7 @@ export function Studio({
     <>
       <div className={styles.title}>
         <h2>ভিডিও স্টুডিও</h2>
-        {demo && <small>কক্ষপথ · প্রিভিউ</small>}
+        {demo && <small>কক্ষপথ · ডেমো</small>}
       </div>
       <div className={styles.grid}>
         <fieldset disabled={locked} className={styles.fields}>
@@ -206,7 +206,7 @@ export function Studio({
             ) : (
               <small>
                 {demo
-                  ? "এই প্রিভিউতে AI বন্ধ। নমুনা বদলে নিজের স্ক্রিপ্ট লিখে দেখুন।"
+                  ? "এই ডেমোতে AI বন্ধ। নমুনা বদলে নিজের স্ক্রিপ্ট লিখে দেখুন।"
                   : "AI চালু করতে সার্ভারে GEMINI_API_KEY দিন। নিজেও স্ক্রিপ্ট লিখতে পারেন।"}
               </small>
             )}

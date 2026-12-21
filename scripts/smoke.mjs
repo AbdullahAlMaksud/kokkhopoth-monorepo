@@ -28,6 +28,7 @@ const filtered = await checkPage(
   'href="/blog/seafloor"',
 );
 assert(!filtered.includes('href="/blog/moon"'));
+await checkPage("/studio-demo", "ভিডিও তৈরি করুন");
 await checkPage("/saved", "সংরক্ষিত লেখা");
 await checkPage("/search?q=সমুদ্রতলের", 'href="/blog/seafloor"');
 await checkPage("/search?q=missing-987xyz", "কোনো লেখা পাওয়া যায়নি");
