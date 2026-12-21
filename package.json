@@ -41,6 +41,7 @@
     "fast-xml-parser": "^5.12.1",
     "lenis": "^1.3.32",
     "lucide-react": "^1.94.0",
+    "mediabunny": "^1.66.8",
     "next": "^16.5.3",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
@@ -48,11 +49,13 @@
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
     "tw-animate-css": "^1.5.0",
     "typescript": "^5.9.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "prettier": "^3.10.3"
   }
 }

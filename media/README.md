@@ -9,3 +9,5 @@ The editor uses silent excerpts of these science visualizations. Each export cre
 Review [NASA's media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) before publication. Do not imply NASA endorsement. Review any third-party rights separately.
 
 Noto Sans Bengali Bold and Noto Sans Bold are included unmodified under the SIL Open Font License. See [font notices](fonts/NOTICE).
+
+The browser studio wraps two equirectangular images on 3D spheres. The Earth map is [earth_atmos_2048.jpg from the Three.js planet examples](https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets). The lunar surface is the [NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) color map (NASA/GSFC, Arizona State University, MIT). Relative sizes, orbit distances and motion speeds are schematic.
