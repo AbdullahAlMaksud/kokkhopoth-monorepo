@@ -25,7 +25,7 @@ Edit `.env.local` using [.env.example](.env.example) as a reference. Leave `DATA
 | `BETTER_AUTH_SECRET` | Random session secret of at least 32 characters. |
 | `BETTER_AUTH_URL` | Exact site origin. Use `http://127.0.0.1:3127` locally and the public HTTPS origin in production. |
 | `DATABASE_URL` | TLS connection string for Neon PostgreSQL. Required in production for publishing and view counts. |
-| `GEMINI_API_KEY` | Required only for translation through Gemini. |
+| `GEMINI_API_KEY` | Enables Gemini translation and video script drafting. |
 | `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.5-flash-lite`. |
 
 Create the local database and editor account, then start the development server.
@@ -50,12 +50,19 @@ The setup command creates the application and Better Auth tables in `.local/kokk
 | Search titles and topics or open browser bookmarks | `/search`, `/saved` |
 | Sign in, manage articles, and schedule featured stories | `/admin`, `/admin/posts` |
 | Collect news | `/admin/inbox` |
+| Draft a Bengali script, preview animation and download a video | `/admin/studio` |
 | Write or edit an article | `/admin/posts/new`, `/admin/posts/[id]/edit` |
 
 1. Run the collector from the editor inbox. It saves relevant headlines, sources, and links from NASA, ESA, and MIT News RSS feeds. It skips duplicate URLs.
 2. Open the source, verify the facts, and confirm that you have permission to reuse the material. Start a draft, write in Bengali, or paste an authorized excerpt into Gemini and review the translation.
 3. Add a cover, source attribution, and an optional YouTube or Facebook video link. Publishing the article adds its video to the video library.
 4. Open `/admin/posts` and select the date on which the article should appear on the homepage. The editorial calendar uses `Asia/Dhaka` time.
+
+### Video studio
+
+Enter an idea and request a Gemini draft, or write your own script. Review the facts before exporting. Each sentence or new line starts a scene. Long text wraps into additional scenes, up to 15 total. Pick a visual style and a portrait or landscape layout, then preview and record. Keep the tab in front until recording finishes. Download the silent MP4 or WebM before leaving the page. The app does not save drafts, upload files or publish videos automatically.
+
+Vercel preview builds also expose a sample-only workspace at `/studio-demo`. It works without a database or API key and cannot invoke an authenticated generation request without an editor session. See the [Bengali studio plan](docs/blog-plan.bn.md#ভিডিও-স্টুডিওর-পরিকল্পনা).
 
 ### Manual collection
 
