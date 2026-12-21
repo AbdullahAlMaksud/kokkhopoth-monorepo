@@ -1,0 +1,79 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { clips, footage } from "@/lib/studio/footage";
+import { entries } from "@/lib/db";
+import { storyboard } from "@/lib/studio/storyboard.mjs";
+
+async function load() {
+  const { pipeline, env } = await import("@huggingface/transformers");
+  env.cacheDir = join(tmpdir(), "kokkhopoth-e5");
+  env.allowLocalModels = false;
+  return pipeline("feature-extraction", "Xenova/multilingual-e5-small", {
+    revision: "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+    dtype: "q8",
+    session_options: { intraOpNumThreads: 2, interOpNumThreads: 1 },
+  });
+}
+
+let model: ReturnType<typeof load> | undefined;
+async function search(queries: string[], documents: string[]) {
+  const extractor = await (model ??= load().catch((error) => {
+    model = undefined;
+    throw error;
+  }));
+  const inputs = [
+    ...queries.map((q) => "query: " + q),
+    ...documents.map((d) => "passage: " + d),
+  ];
+  const vectors: number[][] = [];
+  for (let i = 0; i < inputs.length; i += 5) {
+    const tensor = await extractor(inputs.slice(i, i + 5), {
+      pooling: "mean",
+      normalize: true,
+    });
+    vectors.push(...(tensor.tolist() as number[][]));
+    tensor.dispose();
+  }
+  const docs = vectors.slice(queries.length);
+  return vectors.slice(0, queries.length).map((q) =>
+    docs
+      .map((d, i) => ({
+        i,
+        score: d.reduce((sum, x, k) => sum + x * q[k], 0),
+      }))
+      .sort((a, b) => b.score - a.score),
+  );
+}
+
+export async function selectFootage(script: string) {
+  const scenes = storyboard(script);
+  const matches = await search(
+    scenes.map((s) => s.text),
+    clips.map((c) => footage[c].description),
+  );
+  return matches.map((ranking) => clips[ranking[0].i]);
+}
+
+// Extractive drafts only use public copy. The editor confirms relevance before export.
+export async function extractDraft(idea: string) {
+  const articles = (await entries()).slice(0, 24).map((e) => e.story);
+  if (!articles.length) return null;
+  const [matches] = await search(
+    [idea],
+    articles.map(
+      (a) => a.title + " " + a.paragraphs.map((p) => p.slice(0, 110)).join(" "),
+    ),
+  );
+  const best = articles[matches[0].i];
+  const lines: string[] = [];
+  for (const sentence of best.paragraphs.join(" ").split(/(?<=[।!?])\s+/)) {
+    const candidate = [...lines, sentence].join("\n");
+    if (candidate.length > 1200 || storyboard(candidate).length > 8) break;
+    lines.push(sentence);
+  }
+  return {
+    title: best.title,
+    script: lines.join("\n"),
+    id: best.id,
+  };
+}

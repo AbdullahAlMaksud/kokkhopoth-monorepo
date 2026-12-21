@@ -1,0 +1,62 @@
+.box {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  margin: 24px 0 0;
+  border: 1px solid #cddbe9;
+  border-radius: 16px;
+  background: #f6f9fd;
+  line-height: 1.6;
+}
+.box h3,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.box h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.box p {
+  font-size: 15px;
+  color: #40516b;
+}
+.box [role="alert"] {
+  color: #a33248;
+}
+.shot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border-top: 1px solid #dfe6ee;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.shot select {
+  border: 1px solid #cad7e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: white;
+}
+.actions a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.box video {
+  max-height: 65svh;
+  width: 100%;
+  background: #08152d;
+  border-radius: 12px;
+}
+@media (max-width: 540px) {
+  .box {
+    padding: 14px;
+  }
+  .shot {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

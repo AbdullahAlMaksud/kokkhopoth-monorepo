@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { storyboard } from "@/lib/studio/storyboard.mjs";
 import { themes, formats, type Format, type Theme } from "@/lib/studio/render";
+import { bn } from "./format";
+import { AiEditor } from "./ai-editor";
+import { studioTool } from "./tools";
 import { StudioPlayer } from "./player";
 import { writeScript } from "@/server/actions/script";
 import styles from "./studio.module.css";
@@ -15,7 +18,7 @@ const example = {
   script:
     "পৃথিবী থেকে চাঁদের প্রায় একই পিঠ দেখি কেন?\nচাঁদও কিন্তু নিজের অক্ষে ঘোরে।\nনিজের অক্ষে একবার ঘুরতে চাঁদের যতটা সময় লাগে,\nপৃথিবীকে একবার প্রদক্ষিণ করতেও প্রায় ততটাই সময় লাগে।\nতাই চাঁদের একই দিক প্রায় সব সময় আমাদের দিকে থাকে।",
 };
-import { bn } from "./format";
+
 export function Studio({
   enabled,
   demo = false,
@@ -36,12 +39,17 @@ export function Studio({
 
   const locked = recording || writing;
 
-  async function generate() {
+  const [source, setSource] = useState<{ title: string; id: string }>();
+  async function generate(local = false) {
     setWriting(true);
     setError("");
     setSuggestion("");
     try {
-      const result = await writeScript(idea);
+      setSource(undefined);
+      const result = local
+        ? await (await studioTool("plan", { tool: "extract", idea })).json()
+        : await writeScript(idea);
+      if (local) setSource({ title: result.title, id: result.id });
       if (result.script) {
         if (script.trim()) setSuggestion(result.script);
         else setScript(result.script);
@@ -85,20 +93,42 @@ export function Studio({
                 setSuggestion("");
               }}
             />
+            {!demo && (
+              <>
+                <Button disabled={!idea.trim()} onClick={() => generate(true)}>
+                  <Sparkles />
+                  {writing ? "খসড়া খুঁজছি…" : "নিজের লেখা থেকে AI খসড়া"}
+                </Button>
+                <small>
+                  কক্ষপথের প্রকাশিত লেখা থেকে E5 প্রাসঙ্গিক অংশ বাছবে। সূত্র মিলিয়ে
+                  নিন।
+                </small>
+                {source && (
+                  <a
+                    className={styles.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    href={"/blog/" + source.id}
+                  >
+                    {source.title} ↗
+                  </a>
+                )}
+              </>
+            )}
             {enabled ? (
               <>
-                <Button disabled={!idea.trim()} onClick={generate}>
+                <Button disabled={!idea.trim()} onClick={() => generate()}>
                   <Sparkles />
                   {writing ? "স্ক্রিপ্ট লিখছে…" : "AI দিয়ে স্ক্রিপ্ট লিখুন"}
                 </Button>
                 <small>শুধু আইডিয়াটি Gemini-তে যাবে। ব্যক্তিগত তথ্য দেবেন না।</small>
               </>
             ) : (
-              <small>
-                {demo
-                  ? "এই ডেমোতে AI বন্ধ। নমুনা বদলে নিজের স্ক্রিপ্ট লিখে দেখুন।"
-                  : "AI চালু করতে সার্ভারে GEMINI_API_KEY দিন। নিজেও স্ক্রিপ্ট লিখতে পারেন।"}
-              </small>
+              demo && (
+                <small>
+                  এই ডেমোতে AI বন্ধ। নমুনা বদলে নিজের স্ক্রিপ্ট লিখে দেখুন।
+                </small>
+              )
             )}
           </div>
           {error && <p role="alert">{error}</p>}
@@ -184,6 +214,16 @@ export function Studio({
           setRecording={setRecording}
         />
       </div>
+      {!demo && (
+        <AiEditor
+          key={JSON.stringify([script, theme, format])}
+          script={script}
+          scenes={scenes}
+          theme={theme}
+          format={format}
+          gemini={enabled}
+        />
+      )}
     </>
   );
 }
