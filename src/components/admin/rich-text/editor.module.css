@@ -1,0 +1,91 @@
+.wrap {
+  min-width: 0;
+}
+.label,
+.bar,
+.bubble {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.label {
+  margin-bottom: 9px;
+  justify-content: space-between;
+}
+.frame {
+  background: #fff;
+  border: 1px solid #cbd4e2;
+  border-radius: 14px;
+}
+.frame:focus-within {
+  border-color: #506e9a;
+  box-shadow: 0 0 0 3px #486ca31a;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f4f7fb;
+  padding: 8px;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid #d8e1ef;
+  color: #354962;
+}
+.bar button,
+.bubble button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bar button:hover,
+.bar button[aria-pressed="true"] {
+  background: #d9e6f7;
+  color: #183c72;
+}
+.bar button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.bubble,
+.tip {
+  background: #112038;
+  color: white;
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 6px 22px #07112430;
+}
+.bubble button:hover,
+.bubble button[aria-pressed="true"] {
+  background: #ffbd79;
+  color: #142239;
+}
+.tip {
+  padding: 6px 10px;
+  font-size: 14px;
+  z-index: 100;
+}
+.tip svg {
+  fill: #112038;
+}
+.surface {
+  padding: clamp(14px, 3vw, 30px);
+  min-height: 340px;
+  font-size: 18px;
+  outline: none;
+}
+.surface p {
+  font-size: inherit;
+  color: inherit;
+  margin: 0 0 0.75em;
+}
+.surface p:first-child:last-child:has(> br:only-child)::before {
+  content: "এখানে লিখুন বা AI-এর খসড়া পেস্ট করুন…";
+  color: #71809a;
+  pointer-events: none;
+  float: left;
+  height: 0;
+}

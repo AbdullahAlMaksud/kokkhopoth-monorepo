@@ -1,0 +1,48 @@
+.prose {
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.prose h2,
+.prose h3 {
+  font-family: var(--serif);
+  line-height: 1.5;
+  font-weight: 750;
+  margin: 1em 0 0.4em;
+}
+.prose h2 {
+  font-size: 1.55em;
+}
+.prose h3 {
+  font-size: 1.26em;
+}
+.prose blockquote {
+  border-inline-start: 4px solid #ec984b;
+  margin: 1.2em 0;
+  padding: 0.25em 1.2em;
+  background: #f8f5ef;
+  border-radius: 0 10px 10px 0;
+}
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.6em;
+  margin: 0.8em 0;
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li p,
+.prose blockquote p {
+  margin: 0.4em 0;
+  color: inherit;
+  font-size: inherit;
+}
+.prose a {
+  color: #205998;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose strong {
+  font-weight: 750;
+}

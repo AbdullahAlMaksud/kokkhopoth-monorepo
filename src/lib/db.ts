@@ -39,14 +39,12 @@ export async function schedule() {
 export async function saveEntry({ story, published }: Entry) {
   const db = await sessionClient();
   unwrap(
-    await db
-      .from("articles")
-      .upsert({
-        id: story.id,
-        payload: story,
-        published,
-        updated: new Date().toISOString(),
-      }),
+    await db.from("articles").upsert({
+      id: story.id,
+      payload: story,
+      published,
+      updated: new Date().toISOString(),
+    }),
   );
 }
 export async function findEntry(
@@ -82,6 +80,7 @@ async function loadPublicData() {
   return {
     items: items.map(({ story }) => ({
       ...story,
+      richText: undefined,
       paragraphs: story.paragraphs.slice(0, 2),
     })),
     calendar,
@@ -109,6 +108,7 @@ async function loadArchive(): Promise<Story[]> {
     for (const { payload } of rows)
       result.push({
         ...payload,
+        richText: undefined,
         paragraphs: [payload.paragraphs[0]?.slice(0, 240) ?? ""],
       });
     if (rows.length < 100) return result;

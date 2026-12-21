@@ -1,4 +1,5 @@
 "use client";
+import { ArticleBody } from "./article-body";
 import { useReading, path, image } from "./use-reading";
 import { Button } from "./ui/button";
 import { ViewCount } from "./view-count";
@@ -60,9 +61,7 @@ export function Reader({ story: s }: { story: Story }) {
         <ViewCount target={"blog/" + s.id} />
         {actions(s)}
         <img src={image(s.image)} alt="" />
-        {s.paragraphs.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+        <ArticleBody story={s} />
         {s.video && <Player url={s.video} title={s.title} />}
         <a className="citation" target="_blank" rel="noopener" href={s.url}>
           মূল সূত্র · {s.source}

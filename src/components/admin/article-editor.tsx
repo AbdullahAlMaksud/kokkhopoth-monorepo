@@ -1,4 +1,7 @@
 "use client";
+import { RichEditor, useArticleEditor } from "./rich-text/editor";
+import { fromText } from "@/lib/rich-text";
+import type { JSONContent } from "@tiptap/core";
 import { Button } from "@/components/ui/button";
 import { useTask } from "./use-task";
 import { useState } from "react";
@@ -15,6 +18,7 @@ const blank = {
   url: "",
   video: "",
   body: "",
+  richText: undefined as JSONContent | undefined,
 };
 export function Editor({
   initial,
@@ -28,11 +32,22 @@ export function Editor({
   const router = useRouter();
   const { pending, run, report, feedback } = useTask();
   const [draft, edit] = useState({ ...blank, ...initial });
+  const editor = useArticleEditor(
+    initial?.body ?? "",
+    initial?.richText,
+    pending,
+  );
   const [original, setOriginal] = useState("");
   const [output, setOutput] = useState("");
   function submit(published: boolean) {
+    if (!editor || editor.isEmpty) return report("বাংলা লেখা যোগ করুন।");
     run(async () => {
-      const res = await save({ ...draft, published });
+      const { body: _, ...fields } = draft;
+      const res = await save({
+        ...fields,
+        richText: editor.getJSON(),
+        published,
+      });
       if (!res.id) {
         report(res.error || "সংরক্ষণ করা যায়নি");
         return;
@@ -115,61 +130,61 @@ export function Editor({
             onChange={(e) => edit({ ...draft, video: e.target.value })}
           />
         </label>
-        <div>
-          <label>
-            অনুমতিপ্রাপ্ত মূল লেখা
-            <Textarea
-              maxLength={18000}
-              value={original}
-              onChange={(e) => setOriginal(e.target.value)}
-            />
-          </label>
-          <Button
-            disabled={!enabled || !original.trim()}
-            onClick={() =>
-              run(async () => {
-                const result = await translate(original);
-                if (result.text) setOutput(result.text);
-                else report(result.error || "অনুবাদ করা যায়নি।");
-              })
-            }
-          >
-            Gemini দিয়ে অনুবাদ করুন
-          </Button>
-          <p>
-            {enabled
-              ? "শুধু মূল লেখাটি Google-এ পাঠানো হবে। ব্যক্তিগত তথ্য দেবেন না।"
-              : "অনুবাদের জন্য সার্ভারে GEMINI_API_KEY দিন।"}
-          </p>
-        </div>
-        <label>
-          বাংলা লেখা
-          <Textarea
-            value={draft.body}
-            onChange={(e) => edit({ ...draft, body: e.target.value })}
-          />
-        </label>
-        {output && (
-          <div className="full">
+        <RichEditor editor={editor} />
+        {enabled && (
+          <details className="full">
+            <summary className="cursor-pointer font-semibold">
+              AI দিয়ে অনুবাদ যোগ করুন
+            </summary>
             <label>
-              অনুবাদ যাচাই করুন
+              অনুমতিপ্রাপ্ত মূল লেখা
               <Textarea
-                value={output}
-                onChange={(e) => setOutput(e.target.value)}
+                maxLength={18000}
+                value={original}
+                onChange={(e) => setOriginal(e.target.value)}
               />
             </label>
             <Button
-              onClick={() => {
-                edit({
-                  ...draft,
-                  body: [draft.body, output].filter(Boolean).join("\n\n"),
-                });
-                setOutput("");
-              }}
+              disabled={!enabled || !original.trim()}
+              onClick={() =>
+                run(async () => {
+                  const result = await translate(original);
+                  if (result.text) setOutput(result.text);
+                  else report(result.error || "অনুবাদ করা যায়নি।");
+                })
+              }
             >
-              বাংলা লেখায় যোগ করুন
+              Gemini দিয়ে অনুবাদ করুন
             </Button>
-          </div>
+            <p>শুধু মূল লেখাটি Google-এ পাঠানো হবে। ব্যক্তিগত তথ্য দেবেন না।</p>
+            {output && (
+              <div className="full">
+                <label>
+                  অনুবাদ যাচাই করুন
+                  <Textarea
+                    value={output}
+                    onChange={(e) => setOutput(e.target.value)}
+                  />
+                </label>
+                <Button
+                  onClick={() => {
+                    if (!editor || !output.trim()) return;
+                    editor
+                      .chain()
+                      .focus("end")
+                      .insertContentAt(
+                        editor.state.doc.content.size,
+                        fromText(output).content!,
+                      )
+                      .run();
+                    setOutput("");
+                  }}
+                >
+                  বাংলা লেখায় যোগ করুন
+                </Button>
+              </div>
+            )}
+          </details>
         )}
         <div className="full flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => submit(false)}>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sessionClient } from "@/lib/supabase/server";
 import { unwrap } from "@/lib/supabase/client";
+import { articleBody } from "@/lib/rich-text";
 import { article, saveEntry } from "@/lib/db";
 import { refreshFeed } from "@/lib/collect.mjs";
 import { embedUrl } from "@/lib/video.mjs";
@@ -55,7 +56,7 @@ const draft = z.object({
     .max(2000)
     .refine((v) => !v || (/^https:\/\//.test(v) && URL.canParse(v))),
   video: z.string().max(2000),
-  body: z.string().trim().min(1).max(60000),
+  richText: z.unknown(),
   published: z.boolean(),
 });
 export async function save(data: unknown) {
@@ -63,7 +64,10 @@ export async function save(data: unknown) {
   const parsed = draft.safeParse(data);
   if (!parsed.success)
     return { error: "শিরোনাম, লেখা ও লিংক যাচাই করুন। লিংক https দিয়ে শুরু হবে।" };
-  const { id, body, published, ...fields } = parsed.data;
+  const { id, richText, published, ...fields } = parsed.data;
+  const content = articleBody(richText);
+  if (!content)
+    return { error: "লেখা ও ফরম্যাট যাচাই করুন। সর্বোচ্চ ৬০,০০০ অক্ষর রাখা যাবে।" };
   if (fields.video)
     try {
       embedUrl(fields.video);
@@ -75,10 +79,7 @@ export async function save(data: unknown) {
   const story = {
     ...fields,
     id: id || crypto.randomUUID(),
-    paragraphs: body
-      .split(/\n+/)
-      .map((p) => p.trim())
-      .filter(Boolean),
+    ...content,
   };
   await saveEntry({ story, published });
   updateTag("news");

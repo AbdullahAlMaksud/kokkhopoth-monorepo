@@ -10,7 +10,7 @@ export default async function PostsPage() {
     <Screen section="posts">
       <Posts
         posts={posts.map(({ story, published }) => ({
-          story: { ...story, paragraphs: [] },
+          story: { ...story, richText: undefined, paragraphs: [] },
           published,
         }))}
         calendar={calendar}

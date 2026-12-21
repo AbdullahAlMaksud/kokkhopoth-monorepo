@@ -120,5 +120,8 @@ export const videos = [
   },
 ];
 
-export type Story = (typeof stories)[number] & { video?: string };
+export type Story = (typeof stories)[number] & {
+  video?: string;
+  richText?: import("@tiptap/core").JSONContent;
+};
 export type Entry = { story: Story; published: boolean };
