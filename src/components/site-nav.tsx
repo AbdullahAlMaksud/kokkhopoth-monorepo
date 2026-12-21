@@ -7,7 +7,7 @@ import {
   CirclePlay,
   Newspaper,
   Search,
-  ShoppingBag,
+  Clapperboard,
 } from "lucide-react";
 import { Button } from "./ui/button";
 
@@ -30,7 +30,7 @@ export function Header() {
             ["/", "প্রচ্ছদ", Newspaper],
             ["/videos", "ভিডিও", CirclePlay],
             ["/blog", "লেখা", BookOpen],
-            ["/products", "পণ্য", ShoppingBag],
+            ["/#studio", "ভিডিও সেবা", Clapperboard],
           ] as const
         ).map(([href, name, Icon]) => (
           <Link
@@ -77,7 +77,7 @@ export function Footer() {
       <span>বিজ্ঞান ও প্রযুক্তি বাংলায়</span>
       <Link href="/videos">সব ভিডিও</Link>
       <Link href="/blog">সব লেখা</Link>
-      <Link href="/products">পণ্য</Link>
+      <Link href="/#studio">ভিডিও সেবা</Link>
     </footer>
   );
 }

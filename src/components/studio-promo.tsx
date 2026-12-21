@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import { facebook, youtube } from "@/lib/channel.mjs";
 import { BannerActions, BannerLabel } from "./banner";
@@ -8,18 +7,18 @@ export function StudioPromo() {
     <section className={styles.ad} id="studio">
       <div>
         <BannerLabel>কক্ষপথ স্টুডিও</BannerLabel>
-        <h2>এমন ভিডিও বানাতে চান?</h2>
+        <h2>আপনার জন্য শর্ট ভিডিও</h2>
         <p>
-          আপনার গল্পটা আমাদের জানান। স্ক্রিপ্ট থেকে অ্যানিমেশন, আপনার জন্য ভিডিও তৈরি
-          করবে কক্ষপথ।
+          ইউটিউব শর্টস বা ফেসবুক রিলসের জন্য ভিডিও দরকার? আপনার বিষয় আর পছন্দের
+          স্টাইল জানান। স্ক্রিপ্ট থেকে সম্পাদনা পর্যন্ত কাজটা করবে কক্ষপথ।
         </p>
         <BannerActions>
           <a href={facebook} target="_blank" rel="noopener">
-            ফেসবুকে যোগাযোগ করুন <ArrowUpRight size={18} />
+            ফেসবুকে অর্ডার করুন <ArrowUpRight size={18} />
           </a>
-          <Link href="/studio-demo">
-            নিজে বানিয়ে দেখুন <Play size={16} />
-          </Link>
+          <a href="#videos">
+            নমুনা দেখুন <Play size={16} />
+          </a>
         </BannerActions>
       </div>
     </section>

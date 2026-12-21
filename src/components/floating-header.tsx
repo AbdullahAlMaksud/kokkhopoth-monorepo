@@ -1,13 +1,14 @@
 import { useState, type RefObject } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Menu, Search, X } from "lucide-react";
+import { facebook } from "@/lib/channel.mjs";
 import { Brand } from "./site-nav";
 import styles from "./floating-header.module.css";
 const links = [
   ["#today", "প্রচ্ছদ"],
   ["#videos", "ভিডিও"],
   ["#blog", "লেখা"],
-  ["/products", "পণ্য"],
+  ["#studio", "ভিডিও সেবা"],
 ] as const;
 
 export function FloatingHeader({
@@ -58,11 +59,14 @@ export function FloatingHeader({
           <Bookmark />
         </Link>
         <a
-          href="#studio"
+          href={facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="ফেসবুকে শর্ট ভিডিও অর্ডার করুন"
           className={styles.hire}
           onClick={() => setOpen(false)}
         >
-          ভিডিও বানান <ArrowUpRight />
+          অর্ডার করুন <ArrowUpRight />
         </a>
         <button
           aria-label={open ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}

@@ -19,6 +19,7 @@ export function Cover({ clip }: { clip?: Clip }) {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const video = document.getElementById("videos")!;
     const blog = document.getElementById("blog")!;
+    const studio = document.getElementById("studio")!;
     let frame = 0;
     let previous = "";
     function update() {
@@ -27,11 +28,13 @@ export function Cover({ clip }: { clip?: Clip }) {
       const y = Math.max(0, window.scrollY);
       const progress = Math.min(y / height, 1);
       const section =
-        blog.getBoundingClientRect().top <= 150
-          ? "#blog"
-          : progress >= 0.8
-            ? "#videos"
-            : "#today";
+        studio.getBoundingClientRect().top <= window.innerHeight * 0.5
+          ? "#studio"
+          : blog.getBoundingClientRect().top <= 150
+            ? "#blog"
+            : progress >= 0.8
+              ? "#videos"
+              : "#today";
       if (section !== previous) {
         previous = section;
         setActive(section);

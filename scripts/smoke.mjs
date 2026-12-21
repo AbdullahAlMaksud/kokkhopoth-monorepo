@@ -21,6 +21,7 @@ async function checkPage(path, marker, session) {
 }
 const home = await checkPage("/", 'href="/videos"');
 assert(home.includes('href="/blog"'));
+assert(home.includes('href="#studio"') && home.includes("ফেসবুকে অর্ডার করুন"));
 await checkPage("/videos", 'href="/videos/moon"');
 await checkPage("/videos/moon", "youtube-nocookie.com/embed/nr5Pj6GQL2o");
 await checkPage("/blog", 'href="/blog/seafloor"');
